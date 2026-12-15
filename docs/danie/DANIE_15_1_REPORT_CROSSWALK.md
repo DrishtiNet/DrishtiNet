@@ -1,8 +1,17 @@
 # DANIE report identifiers at schema 22
 
-[Issue #55](https://github.com/soumyachk101/DrishtiNet/issues/55) tracks two design reports. Both cite `522c9f98` (schema 12) on page 1. At `d3273bdbb0213549929182d19c5b717187d3d0bb`, the [migration list](../../backend/app/local_runtime/migrations.py) ends in the v22 deferred counter queue. [WorkspaceMigrationTest](../../backend/tests/test_l05_migrations.py) covers new databases and revision 21 to 22, not the reports' compatibility claims.
+[F01 #1](https://github.com/DrishtiNet/DrishtiNet/issues/1) continues [the original inventory](https://github.com/soumyachk101/DrishtiNet/issues/55). The reports cite `522c9f98` (schema 12). The [migration list](../../backend/app/local_runtime/migrations.py) at `a26e47f1cf644cd07709e4c865d7619ac3986253` ends in the v22 deferred counter queue. Report versions are not SQLite revisions. Report labels and page references below come from the imported crosswalk, not a fresh inspection of the PDFs.
 
-This addendum fills the report-label gaps in [draft #98](https://github.com/soumyachk101/DrishtiNet/pull/98). It does not certify a design, reproduce a benchmark or change the [implementation record](../IMPLEMENTATION_STATUS.md).
+The [implementation record](../IMPLEMENTATION_STATUS.md) remains authoritative for verification and release status. Neither a workstream nor a test name is proof of qualification.
+
+## Product boundaries
+
+| Profile | Data and authority | Limit on migration |
+| --- | --- | --- |
+| Account-free desktop | The workspace owner controls local SQLite data. The [native broker](../MASTER.md) mediates renderer requests to the private engine. Monitoring requires separate consent. | Keep local use independent of hosted accounts. [WorkspaceTest](../../backend/tests/test_l05_workspace.py) covers import into a separate copy, not transfer of permissions. |
+| Legacy browser console | The server scopes authenticated requests to an organization. [Application selection](../../backend/app/main.py) and [RuntimePolicyTest](../../backend/tests/test_l04_runtime.py) separate this profile from the desktop. | Browser credentials grant no desktop commands. Do not route desktop requests through the legacy service on failure. |
+| Managed Nano endpoint (proposed) | [N01 #17](https://github.com/DrishtiNet/DrishtiNet/issues/17) must identify the custodian of retained records and specify opt-in collection, retention and revocation per device. | Existing pairing is not enrollment in managed collection. No inherited grant or implicit upload. |
+| Enterprise Gatekeeper (proposed) | [G01 #29](https://github.com/DrishtiNet/DrishtiNet/issues/29) must bind gateway and device identity to an authorized tenant and its admission policy. | No authority over unmanaged networks. Offline desktop use must not depend on admission or imply permission to enforce policy. |
 
 ## Post-quantum migration planes
 
@@ -24,19 +33,19 @@ The v15 Master Architecture Report, pp. 2–3, lists modifications, not ten ship
 | ID | Requirement | Review destination |
 | --- | --- | --- |
 | M1 | English technical text | Report only |
-| M2 | Sub-4 MB endpoint memory budget | #72, #91 |
-| M3 | Offline record format, synchronization and expiry | #75, #79 |
-| M4 | Offline encryption and tamper evidence | #75, #76 |
-| M5 | Apple desktop and mobile hardware signals | #73, #83 |
-| M6 | Retention during extended absence | #77, #91 |
-| M7 | Concurrent fleet reconnect | #87, #91 |
-| M8 | Desktop and mobile performance parity | #80–#83, #91 |
-| M9 | Home and office transitions | #85 |
-| M10 | Organization-controlled vault and reserved capacity | #78 |
+| M2 | Sub-4 MB endpoint memory budget | [N02 #20](https://github.com/DrishtiNet/DrishtiNet/issues/20), [Q03 #36](https://github.com/DrishtiNet/DrishtiNet/issues/36) |
+| M3 | Offline record format, synchronization and expiry | [N05 #16](https://github.com/DrishtiNet/DrishtiNet/issues/16), [N09 #23](https://github.com/DrishtiNet/DrishtiNet/issues/23) |
+| M4 | Offline encryption and tamper evidence | [N05 #16](https://github.com/DrishtiNet/DrishtiNet/issues/16), [N06 #21](https://github.com/DrishtiNet/DrishtiNet/issues/21) |
+| M5 | Apple desktop and mobile hardware signals | [N03 #19](https://github.com/DrishtiNet/DrishtiNet/issues/19), [N13 #26](https://github.com/DrishtiNet/DrishtiNet/issues/26) |
+| M6 | Retention during extended absence | [N07 #25](https://github.com/DrishtiNet/DrishtiNet/issues/25), [Q03 #36](https://github.com/DrishtiNet/DrishtiNet/issues/36) |
+| M7 | Concurrent fleet reconnect | [G04 #33](https://github.com/DrishtiNet/DrishtiNet/issues/33), [Q03 #36](https://github.com/DrishtiNet/DrishtiNet/issues/36) |
+| M8 | Desktop and mobile performance parity | [N10 #22](https://github.com/DrishtiNet/DrishtiNet/issues/22), [N11 #28](https://github.com/DrishtiNet/DrishtiNet/issues/28), [N12 #27](https://github.com/DrishtiNet/DrishtiNet/issues/27), [N13 #26](https://github.com/DrishtiNet/DrishtiNet/issues/26), [Q03 #36](https://github.com/DrishtiNet/DrishtiNet/issues/36) |
+| M9 | Home and office transitions | [G02 #30](https://github.com/DrishtiNet/DrishtiNet/issues/30) |
+| M10 | Organization-controlled vault and reserved capacity | [N08 #24](https://github.com/DrishtiNet/DrishtiNet/issues/24) |
 
 ## Versioned failure-mode aliases
 
-Use the report version with every alias. The v14+ table (§4.2, pp. 8–10) and the v15 continuity table (§12, pp. 21–23) reuse numbers for different subjects. Rows align by number only. Each key below names a report topic; its implementation and failure-rate claims are **unverified**. A matching topic does not establish equivalent tests or guarantees.
+This table is the canonical registry for the two reports. Use the stable topic key in new records and retain the versioned alias when citing a report. Never resolve a bare `FM01` or reuse a key for a different failure. The v14+ table (§4.2, pp. 8–10) and v15 table (§12, pp. 21–23) align by number only. Implementation and failure rates for **all 24 topics are UNKNOWN**. Nearby tests below do not establish equivalence.
 
 | v14+ alias | Stable topic key | v15 alias | Stable topic key |
 | --- | --- | --- | --- |
@@ -53,4 +62,60 @@ Use the report version with every alias. The v14+ table (§4.2, pp. 8–10) and 
 | v14+:FM11 | REJOIN-HOLD-QUEUE | v15:FM11 | KERNEL-TAMPER-EVIDENCE |
 | v14+:FM12 | STREAM-JOIN-IDENTITY | v15:FM12 | SCHEMA-12-AUDIT-COMPATIBILITY |
 
-**Document check.** Compared the numbered source tables with six planes, ten modifications and two sets of twelve aliases. From the repository root, `grep -Ec '^\| v14\+:FM[0-9]{2} \|' docs/danie/DANIE_15_1_REPORT_CROSSWALK.md` returns 12 paired rows. No runtime tests were run for this inventory. Review of the mappings and dependency graph is still pending.
+Examples of what the existing evidence does **not** establish:
+
+- **REJOIN-HOLD-QUEUE:** [DeferredCounterQueueTests](../../backend/tests/test_danie_deferred_counter_queue.py) covers a pending counter across reopen and rollback at capacity. It does not test managed network re-entry.
+- **SCHEMA-12-AUDIT-COMPATIBILITY:** [WorkspaceMigrationTest](../../backend/tests/test_l05_migrations.py) covers fresh databases, revision 21 to 22 and rejection of unknown history. Those cases do not prove audit compatibility with the reports' snapshot.
+
+## Claim limits
+
+| Source and claim | Evidence still required |
+| --- | --- |
+| v14+ P1–P6: cryptographic guarantees or compliance | No approval or certification inferred. [C01 #8](https://github.com/DrishtiNet/DrishtiNet/issues/8) inventories suites; [C09 #12](https://github.com/DrishtiNet/DrishtiNet/issues/12) and [Q06 #38](https://github.com/DrishtiNet/DrishtiNet/issues/38) require qualification and independent review. Regulatory claims need separate evidence for the named standard and scope. |
+| v15 M2, M6–M8: memory, retention, reconnect and platform parity | Targets only. [Q03 #36](https://github.com/DrishtiNet/DrishtiNet/issues/36) needs workload, build, OS, physical hardware and raw results. Core allocation is not process RSS. |
+| Schema 22 and v15: real-world detection or prediction rates | [Synthetic fixtures](RESEARCH_AND_CLAIMS.md) do not supply independent labels. [Q02 #35](https://github.com/DrishtiNet/DrishtiNet/issues/35) requires a held-out evaluation. |
+| Both reports: novelty or patent status | Unknown. [Q08 #42](https://github.com/DrishtiNet/DrishtiNet/issues/42) requires provenance, author and IP review before disclosure. |
+
+## Qualification dependencies
+
+Read each row as “the work on the left requires the evidence on the right for qualification.” Diagnosis can start earlier. F02 was completed in the original repository, not imported as a new issue. Check its evidence against the current build rather than inheriting a pass.
+
+Use workstream IDs, not issue-number ranges. The [original Q09](https://github.com/soumyachk101/DrishtiNet/issues/97) includes every Nano workstream. Stopping at organization issue #26 would omit N11 and N12.
+
+| Workstream | Prerequisites |
+| --- | --- |
+| [F01 #1](https://github.com/DrishtiNet/DrishtiNet/issues/1), [F02 (original #56)](https://github.com/soumyachk101/DrishtiNet/issues/56), [F04 #5](https://github.com/DrishtiNet/DrishtiNet/issues/5), [F05 #3](https://github.com/DrishtiNet/DrishtiNet/issues/3) | None |
+| [F03 #4](https://github.com/DrishtiNet/DrishtiNet/issues/4) | F02 |
+| [F06 #2](https://github.com/DrishtiNet/DrishtiNet/issues/2) | F04, F02 |
+| [F07 #6](https://github.com/DrishtiNet/DrishtiNet/issues/6) | F02, F04, F05 |
+| [C01 #8](https://github.com/DrishtiNet/DrishtiNet/issues/8) | F01, F05 |
+| [C02 #9](https://github.com/DrishtiNet/DrishtiNet/issues/9), [N01 #17](https://github.com/DrishtiNet/DrishtiNet/issues/17) | F01, C01 |
+| [C03 #7](https://github.com/DrishtiNet/DrishtiNet/issues/7), [C04 #10](https://github.com/DrishtiNet/DrishtiNet/issues/10), [C05 #13](https://github.com/DrishtiNet/DrishtiNet/issues/13), [C06 #11](https://github.com/DrishtiNet/DrishtiNet/issues/11) | C01, C02 |
+| [C07 #14](https://github.com/DrishtiNet/DrishtiNet/issues/14) | F01, C01, C05, C06 |
+| [C08 #15](https://github.com/DrishtiNet/DrishtiNet/issues/15) | C02, C04 |
+| [C09 #12](https://github.com/DrishtiNet/DrishtiNet/issues/12) | C03, C04, C05, C06 |
+| [N02 #20](https://github.com/DrishtiNet/DrishtiNet/issues/20) | N01 |
+| [N03 #19](https://github.com/DrishtiNet/DrishtiNet/issues/19), [N10 #22](https://github.com/DrishtiNet/DrishtiNet/issues/22), [N12 #27](https://github.com/DrishtiNet/DrishtiNet/issues/27), [N13 #26](https://github.com/DrishtiNet/DrishtiNet/issues/26) | N01, N02 |
+| [N04 #18](https://github.com/DrishtiNet/DrishtiNet/issues/18) | N02, N03 |
+| [N05 #16](https://github.com/DrishtiNet/DrishtiNet/issues/16) | N01, N02, C03 |
+| [N06 #21](https://github.com/DrishtiNet/DrishtiNet/issues/21) | N05, C06 |
+| [N07 #25](https://github.com/DrishtiNet/DrishtiNet/issues/25) | N05, N06 |
+| [N08 #24](https://github.com/DrishtiNet/DrishtiNet/issues/24) | N05, N06, C03, C06 |
+| [N09 #23](https://github.com/DrishtiNet/DrishtiNet/issues/23) | N05, N06, N07 |
+| [N11 #28](https://github.com/DrishtiNet/DrishtiNet/issues/28) | N01, N02, F06 |
+| [G01 #29](https://github.com/DrishtiNet/DrishtiNet/issues/29) | F01, N01, C01 |
+| [G02 #30](https://github.com/DrishtiNet/DrishtiNet/issues/30) | G01, N04, N06 |
+| [G03 #31](https://github.com/DrishtiNet/DrishtiNet/issues/31) | G01, G02, C06, N09 |
+| [G04 #33](https://github.com/DrishtiNet/DrishtiNet/issues/33) | G01, N09 |
+| [G05 #32](https://github.com/DrishtiNet/DrishtiNet/issues/32) | N04, N07, N08, N09, G02, G03 |
+| [Q01 #34](https://github.com/DrishtiNet/DrishtiNet/issues/34) | F07 |
+| [Q02 #35](https://github.com/DrishtiNet/DrishtiNet/issues/35) | N04, N07, C09 |
+| [Q03 #36](https://github.com/DrishtiNet/DrishtiNet/issues/36) | N02, N03, N05, N07, G03, G04 |
+| [Q04 #39](https://github.com/DrishtiNet/DrishtiNet/issues/39) | F02, F04, F05, F06, F07 |
+| [Q05 #40](https://github.com/DrishtiNet/DrishtiNet/issues/40) | F01 |
+| [Q06 #38](https://github.com/DrishtiNet/DrishtiNet/issues/38) | C09, N06, N08, G03, G04 |
+| [Q07 #37](https://github.com/DrishtiNet/DrishtiNet/issues/37) | F07, Q01, Q04, Q05, Q06 |
+| [Q08 #42](https://github.com/DrishtiNet/DrishtiNet/issues/42) | F01, C09, Q02, Q03, Q06 |
+| [Q09 #41](https://github.com/DrishtiNet/DrishtiNet/issues/41) | F01–F07, C01–C09, N01–N13, G01–G05, Q01–Q08 (check applicability) |
+
+**Inventory check.** At the organization revision above, the 42 imported issue mappings plus historical F02 give 43 workstreams and 149 dependency edges, with no cycle. From the repository root, `grep -Ec '^\| v14\+:FM[0-9]{2} \|' docs/danie/DANIE_15_1_REPORT_CROSSWALK.md` returns 12 paired rows. No runtime tests were run for this document. Maintainer review of the mappings and dependency graph is still pending.
