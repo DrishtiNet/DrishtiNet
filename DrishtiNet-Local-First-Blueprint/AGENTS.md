@@ -1,0 +1,20 @@
+# DrishtiNet local-first engineering instructions
+
+`docs/local-first/` is the active specification. Older cloud-oriented `docs/scale/` guidance is superseded. Read 00, 01, 02, 03, 18, 19, 20 and 21 before changing code, then read the ticket's subsystem documents. Inspect and respect nested AGENTS.md and GEMINI.md files; surface conflicts rather than silently deleting guidance.
+
+## Rules for every change
+
+1. Inspect the actual branch, dirty working tree, dependencies, existing APIs and tests. Baseline source references are observations, not proof of behavior. Never overwrite user work, reset history, force push, remove data or commit/push without request.
+2. Work on exactly one roadmap ticket plus essential dependencies. Preserve existing functionality and design. No greenfield rewrite, unnecessary services, or speculative framework migrations. Add transport adapters and versioned migrations before removing compatibility paths.
+3. The core must be self-contained and local-first. Release builds require no hosted API, remote identity, cloud data store, outbound analytics, external inference, or separately installed Python, Node or Docker. Keep legacy external inference disabled in desktop. Planned native BYOK is a separate release capability with user-owned credentials, exact per-request approval and a dedicated egress policy. Follow the [provider contract](../docs/AI_PROVIDER_ARCHITECTURE.md).
+4. Renderer is untrusted. Route fixed typed operations through Rust; never expose an arbitrary shell, filesystem, URL proxy or generic HTTP tunnel. Local engine binds numeric loopback only, uses an ephemeral authenticated session, and is not directly reachable from renderer JavaScript. Fail closed if handshake, capabilities, ownership or policy checks fail.
+5. Network monitoring is visible and restricted to the user's own or expressly authorized devices and scope. Default metadata-only. Exclude stealth, automatic network probing, browser tab scraping, credential access, raw payload collection and destructive remediation. Test with fixtures and isolated owned labs. Remediation stays advisory and simulation-only. The planned [local action broker](../docs/SAFE_ACTION_EXECUTION.md) has its own release gate and only covers pausing DrishtiNet's monitor.
+6. Secrets stay in OS-protected storage or memory; do not put them in argv, logs, WebView storage or source. Never use demo credentials in a release. Treat all network inputs, files, model metadata, HTML and AI text as untrusted. Unknown is not safe. No model may execute commands.
+7. Use local SQLite for authoritative state, one writer owner and explicit migration history. Store durable telemetry and graph provenance; no authoritative process-only maps. Never delete or reset existing customer data to fix a migration.
+8. Preserve ML code and compare old vs new contracts. No fabricated forecasts, silent random checkpoint fallback, unsupported benchmarks or claims that gradients are SHAP. Distinguish observation, inference, simulation and unavailable. Do not deserialize arbitrary executable model files.
+9. Add tests for success, failure and security boundaries. Run relevant checks, report exact commands and real results, and disclose blockers. Do not weaken tests or fake metrics. Pin build/runtime dependencies, document artifact provenance, keep secrets and customer data out of Git.
+10. Keep a clear rollback path. If a spec is contradicted by runtime evidence or platform restrictions, document the smallest safe change and ask before material architecture or privacy-policy expansion.
+
+## Ticket completion protocol
+
+Before editing: identify ticket, dependencies, current behavior, intended files, acceptance checks, failure/rollback risks. After editing: inspect diff, record commands, test artifacts and observations in `docs/local-first/IMPLEMENTATION_STATUS.md`; list changed files and residual gaps. `verified` means all specified evidence exists. Use `blocked` when a required SDK, permission, signed release identity, hardware or dataset is unavailable. Stop after the selected ticket; propose the next one instead of starting it automatically.

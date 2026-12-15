@@ -1,0 +1,605 @@
+{
+  "name": "DrishtiNet DANIE / ECRND V9 additive execution pack",
+  "baseline_commit": "81daee5995203e759061bb87062ca795675e2e5a",
+  "source_repo": "https://github.com/soumyachk101/DrishtiNet",
+  "canonical_tracker": "docs/IMPLEMENTATION_STATUS.md",
+  "extends": "execution-pack/manifest.json",
+  "completion_rule": "No unmet actionable criterion; external blockers never count as verified. Preserve V8 backlog.",
+  "design_documents": [
+    "00_START_HERE.md",
+    "00_ENGINEERING_CONTRACT.md",
+    "00_RUN_LOOP.md",
+    "01_REPOSITORY_AUDIT.md",
+    "02_PRODUCT_REQUIREMENTS.md",
+    "03_SYSTEM_ARCHITECTURE_TRD.md",
+    "04_ECRND_MATHEMATICS.md",
+    "05_DATA_AND_PROTOCOL_CONTRACTS.md",
+    "06_THREAT_MODEL_AND_PRIVACY.md",
+    "07_RESEARCH_AND_EVALUATION.md",
+    "08_PLATFORM_AND_DEPLOYMENT.md"
+  ],
+  "phases": [
+    {
+      "phase": "T01",
+      "file": "T01_BASELINE_AND_COMPATIBILITY.md",
+      "title": "Reconcile current code and protect existing product",
+      "requirements": [
+        {
+          "id": "DN-B01",
+          "objective": "Reconcile repository and feature status",
+          "depends_on": [],
+          "acceptance": "A concise canonical checkpoint identifies exact reuse, gaps, V8 overlaps, and next actionable IDs. No duplicate status tracker or repeated completed implementation."
+        },
+        {
+          "id": "DN-B02",
+          "objective": "Establish scoped regression baseline",
+          "depends_on": [
+            "DN-B01"
+          ],
+          "acceptance": "Actual commands and exits recorded; known failures investigated, actionable regressions repaired, blocked platform runs labeled. Recorded historical counts are not rerun results."
+        },
+        {
+          "id": "DN-B03",
+          "objective": "Protect compatibility and source boundaries",
+          "depends_on": [
+            "DN-B01"
+          ],
+          "acceptance": "Existing app, legacy routes, provider disabled-state and previous workspaces remain supported; explicit tests identify boundaries and no accidental LAN sidecar exposure."
+        }
+      ]
+    },
+    {
+      "phase": "T02",
+      "file": "T02_ECRND_REFERENCE_ENGINE.md",
+      "title": "Implement the mathematical engine before live integration",
+      "requirements": [
+        {
+          "id": "DN-E01",
+          "objective": "Versioned feature representation",
+          "depends_on": [
+            "DN-B01"
+          ],
+          "acceptance": "Golden vectors for valid four-count interval, zero measured traffic, varying interval duration, wrong source, overflow, bad timestamps, incomplete windows, duplicate fields and nonfinite rejection. No score when mandatory data is missing."
+        },
+        {
+          "id": "DN-E02",
+          "objective": "Causal robust per-device behavioural memory",
+          "depends_on": [
+            "DN-E01"
+          ],
+          "acceptance": "Deterministic median/MAD results including constant baseline, one-sample/underfilled buffer, outlier and saturation, finite bounded scores, endpoint isolation, source revision changes and no duplicate/late updates."
+        },
+        {
+          "id": "DN-E03",
+          "objective": "Interpretable anomaly score and abstention",
+          "depends_on": [
+            "DN-E02"
+          ],
+          "acceptance": "Reference math fixtures A/B pass; normal identical window has D=0, larger fixed-baseline deviations nondecrease bounded component; gap/partial/stale data abstains. No fake threat probability. Golden expected decisions for persistence and clear thresholds."
+        },
+        {
+          "id": "DN-E04",
+          "objective": "Offline replay and baseline comparator",
+          "depends_on": [
+            "DN-E03"
+          ],
+          "acceptance": "Owned synthetic sequence with controlled benign change, gaps, duplicate records and different devices produces reproducible decisions across rerun/restart; input manifest/hash and model/config digest recorded. No live traffic, real detection accuracy or promotion claim."
+        },
+        {
+          "id": "DN-E05",
+          "objective": "Initial model artifact and compatibility contract",
+          "depends_on": [
+            "DN-E03"
+          ],
+          "acceptance": "Altered bytes, unsupported schema, oversize and nonfinite parameters denied; existing forecast regression passes. Reference scorer runs on CPU with AI providers disabled."
+        }
+      ]
+    },
+    {
+      "phase": "T03",
+      "file": "T03_EVIDENCE_PIPELINE_AND_STORAGE.md",
+      "title": "Connect the reference engine to trustworthy local evidence",
+      "requirements": [
+        {
+          "id": "DN-D01",
+          "objective": "Committed evidence adapters",
+          "depends_on": [
+            "DN-B03",
+            "DN-E01"
+          ],
+          "acceptance": "Golden mapping from current persisted v10/v11 fixtures, correct fields/units, no fake flow info for counters, correct cutoff, no duplicate or foreign scope, gaps not zeros. Source limitations visible in output."
+        },
+        {
+          "id": "DN-D02",
+          "objective": "Durable detector cursor and decision records",
+          "depends_on": [
+            "DN-D01",
+            "DN-E03"
+          ],
+          "acceptance": "Crash before/after commit, exact retry, duplicate, lease retirement, stale model, revoked policy and storage full tests; no double detection/learning. Historical recovery revisions readable, paired recovery exact, primary schema readiness and backup updated if needed."
+        },
+        {
+          "id": "DN-D03",
+          "objective": "Bounded live decision worker",
+          "depends_on": [
+            "DN-D02",
+            "DN-E04"
+          ],
+          "acceptance": "Synthetic committed source produces durable decisions without manual import; duplicates and worker restart are idempotent. Concurrent devices cannot starve or exhaust memory; source loss reports unknown. Engine stop/retire cancels work and prevents late writes."
+        },
+        {
+          "id": "DN-D04",
+          "objective": "Retention, privacy and history reads",
+          "depends_on": [
+            "DN-D02"
+          ],
+          "acceptance": "Migration/retention/full disk/deletion fixtures pass; scope and permission denial tested; no raw packet payload or private keys in database/export/log. Older recovery lacks new features explicitly without mutating state."
+        }
+      ]
+    },
+    {
+      "phase": "T04",
+      "file": "T04_QR_AND_PAIRING_ONBOARDING.md",
+      "title": "Finish secure enrollment and QR/pairing-code UX",
+      "requirements": [
+        {
+          "id": "DN-P01",
+          "objective": "Reconcile and preserve native enrollment",
+          "depends_on": [
+            "DN-B03"
+          ],
+          "acceptance": "Existing invitation, TLS, challenge, proof, exchange, host/join, registry and revocation fixtures pass. Expired/replayed/wrong-pin/wrong-key/stale-generation and uncertain commit fail safely."
+        },
+        {
+          "id": "DN-P02",
+          "objective": "Native QR invitation adapter",
+          "depends_on": [
+            "DN-P01"
+          ],
+          "acceptance": "Round-trip valid QR to exact intended enrollment binding; invalid size/version/scheme/expired/wrong host pin, tampering, duplicate or partial scan rejected. Native UX proof or explicit native blocker. No weaker trust path than file invitation."
+        },
+        {
+          "id": "DN-P03",
+          "objective": "Secure manual pairing code",
+          "depends_on": [
+            "DN-P01"
+          ],
+          "acceptance": "Golden code roundtrip and malformed/expired/incorrect code rejection, attempts bounded, native confirmation and commit receipt unchanged. Document exact manual format and tradeoff. If secure short form unavailable, long form supported or short-code criterion blocked, never silently weaken."
+        },
+        {
+          "id": "DN-P04",
+          "objective": "Peer rotation, revocation and recovery reauthorization",
+          "depends_on": [
+            "DN-P01"
+          ],
+          "acceptance": "Old credentials and stale generation cannot register/report after rotation/revoke; same endpoint ID retained where intended; uncertain commit reconcile, no key leak, no restored grant. Fixture and native scopes recorded."
+        },
+        {
+          "id": "DN-P05",
+          "objective": "Host/device consent and enrollment state UX",
+          "depends_on": [
+            "DN-P02",
+            "DN-P03"
+          ],
+          "acceptance": "UI tests show actual committed enrollment and pending/denied/revoked/unavailable states, no packet access or traffic monitoring just after QR. Native dialogs verified on owned target or recorded as pending."
+        }
+      ]
+    },
+    {
+      "phase": "T05",
+      "file": "T05_AUTHENTICATED_COUNTER_DELIVERY.md",
+      "title": "Finish first real paired-device telemetry vertical slice",
+      "requirements": [
+        {
+          "id": "DN-C01",
+          "objective": "Native host intake and endpoint authorization",
+          "depends_on": [
+            "DN-P01",
+            "DN-B03"
+          ],
+          "acceptance": "Unauthorized/foreign/revoked/stale sessions refused; exact pin and enrolled key proof; no sidecar port/token exposure; listener closes at generation/scope retirement. Owned loopback TLS fixture checks deadlines, malformed frames, limits."
+        },
+        {
+          "id": "DN-C02",
+          "objective": "Endpoint collector and signed counter sender",
+          "depends_on": [
+            "DN-C01"
+          ],
+          "acceptance": "Controlled fixtures use genuine collector interface contract; four measured counts with valid interval/signature. Denied/revoked/missing source does not send or report fake zeros; no raw fields beyond v1. Transport control channel accounting disclosed."
+        },
+        {
+          "id": "DN-C03",
+          "objective": "Durable receipt, retry and transport recovery",
+          "depends_on": [
+            "DN-C02",
+            "DN-D01"
+          ],
+          "acceptance": "Cross-language golden transcript, duplicate same/conflicting bytes, nonce/expiry, replay, retired key, dropped ACK, DB full and disconnect fixtures. No duplicate rows or duplicate detection. Native host/peer receipt matches exact evidence ID/sequence."
+        },
+        {
+          "id": "DN-C04",
+          "objective": "Per-device counter history and coverage",
+          "depends_on": [
+            "DN-C03",
+            "DN-D02"
+          ],
+          "acceptance": "Two identities sharing/reusing IP remain separate; no data means gap; recorded state persists and reopens under current workspace. Renderer and broker stale-scope checks pass."
+        },
+        {
+          "id": "DN-C05",
+          "objective": "Native counter-only automatic journey",
+          "depends_on": [
+            "DN-C04",
+            "DN-P05"
+          ],
+          "acceptance": "Native evidence includes exact candidate digest, both device identities redacted, actual consent and committed measurement, matching ACK and source stop. Counter-only UI clear. If hardware unavailable fixture integration may pass but native journey remains BLOCKED."
+        }
+      ]
+    },
+    {
+      "phase": "T06",
+      "file": "T06_AUTHORIZED_ENDPOINT_FLOW_TELEMETRY.md",
+      "title": "Extend to device-specific packet/flow metadata",
+      "requirements": [
+        {
+          "id": "DN-F01",
+          "objective": "Versioned endpoint flow envelope",
+          "depends_on": [
+            "DN-C01",
+            "DN-D01"
+          ],
+          "acceptance": "Golden Rust/Python vectors and malformed, oversized, duplicate, stale, invalid coverage, foreign address/scope/time/key and loss cases reject or abstain; no payload retention."
+        },
+        {
+          "id": "DN-F02",
+          "objective": "Consent-bound endpoint source adapter",
+          "depends_on": [
+            "DN-F01"
+          ],
+          "acceptance": "Pure source fixtures verify TCP/UDP direction, IPv4/IPv6, truncation, loss, unsupported packets and retirement. Native permission absence produces counter-only/unavailable, no fallback to broad capture. Actual BPF qualification separate."
+        },
+        {
+          "id": "DN-F03",
+          "objective": "Authenticated durable flow ingestion",
+          "depends_on": [
+            "DN-F02",
+            "DN-C03"
+          ],
+          "acceptance": "Flow roundtrip under owned transport fixture; exact retry, conflict, dropped ACK, queue overflow, partial/unsupported coverage, revocation and migration tested. No arbitrary sidecar command or endpoint payload upload."
+        },
+        {
+          "id": "DN-F04",
+          "objective": "Flow feature profile and device history",
+          "depends_on": [
+            "DN-F03",
+            "DN-E01"
+          ],
+          "acceptance": "Golden flow transformations and source-isolation tests; incomplete tuple set cannot be considered complete diversity. Counter and flow histories not double counted; UI shows real source and scope. Replay outputs deterministic."
+        },
+        {
+          "id": "DN-F05",
+          "objective": "Native flow journey qualification",
+          "depends_on": [
+            "DN-F04",
+            "DN-C05"
+          ],
+          "acceptance": "Candidate-bound live capture and delivery observations, kernel loss/coverage and stop behavior documented; external denial confirmed. If BPF access/hardware unavailable mark native flow qualification blocked and continue counter path."
+        }
+      ]
+    },
+    {
+      "phase": "T07",
+      "file": "T07_AUTOMATIC_MONITORING_AND_ALERTS.md",
+      "title": "Deliver automatic monitoring and evidence-grounded alerts",
+      "requirements": [
+        {
+          "id": "DN-A01",
+          "objective": "Automatic post-consent orchestration",
+          "depends_on": [
+            "DN-C04",
+            "DN-E03",
+            "DN-D03"
+          ],
+          "acceptance": "End-to-end fixture shows no collection before both approvals, valid approval starts actual session path, denial/cancel leaves enrolled not monitoring, pause/revoke/retire stops intake and detector stale results. Native C05/F05 evidence separately referenced."
+        },
+        {
+          "id": "DN-A02",
+          "objective": "Versioned alert decision policy",
+          "depends_on": [
+            "DN-D03",
+            "DN-E03"
+          ],
+          "acceptance": "Reproducible sequence of normal, controlled high deviation, repeated candidate, gap, legitimate shift and clear signal produces expected decisions, incident grouping and reset. No alert for insufficient evidence as a security anomaly; distinct health warning. Test duplicate/restart and multi-device isolation."
+        },
+        {
+          "id": "DN-A03",
+          "objective": "Durable incident inbox and review",
+          "depends_on": [
+            "DN-A02",
+            "DN-D02"
+          ],
+          "acceptance": "Crash/retry, dedup, no duplicate logical incident, stale/cross-scope review denial, retention/export/deletion tests. Reopen history offline. Feedback stored separately for authorized candidate learning."
+        },
+        {
+          "id": "DN-A04",
+          "objective": "Native notification delivery",
+          "depends_on": [
+            "DN-A03"
+          ],
+          "acceptance": "Native permission denied/unavailable still leaves alert in inbox. Fixture verifies outbox atomicity, idempotency, bounded retry and rate limiting; actual OS notification click-through on approved target separate. No LLM, no internet required."
+        },
+        {
+          "id": "DN-A05",
+          "objective": "Device detail and anomaly explanation",
+          "depends_on": [
+            "DN-A03"
+          ],
+          "acceptance": "Renderer tests for all states, keyboard/a11y, stale reply and error handling, no synthetic chart labeled live. A controlled benign burst fixture gives accurate evidence and explanation; all counts derived from store."
+        },
+        {
+          "id": "DN-A06",
+          "objective": "Native end-to-end alert acceptance",
+          "depends_on": [
+            "DN-A01",
+            "DN-A04",
+            "DN-A05",
+            "DN-C05"
+          ],
+          "acceptance": "Exact candidate, host and peer environment, consent, measurement, score, incident ID, actual notification outcome and latency recorded, negative controls pass. No provider traffic. If external prerequisite missing, native gate BLOCKED, fixture/demo clearly labeled."
+        }
+      ]
+    },
+    {
+      "phase": "T08",
+      "file": "T08_DYNAMIC_GRAPH_AND_PREDICTION.md",
+      "title": "Develop richer time-aligned network behaviour models",
+      "requirements": [
+        {
+          "id": "DN-G01",
+          "objective": "Causal device relationship graph",
+          "depends_on": [
+            "DN-D01",
+            "DN-F04"
+          ],
+          "acceptance": "Future/unavailable/foreign/stale/ambiguous edges excluded; capped graph reports coverage and unknowns; reproducible snapshots and no inferred zero graph for missing source."
+        },
+        {
+          "id": "DN-G02",
+          "objective": "Graph novelty component",
+          "depends_on": [
+            "DN-G01",
+            "DN-E02"
+          ],
+          "acceptance": "Math fixtures C pass, new category vs reference, empty/no graph abstention, capped dictionary, no foreign state, no future leakage; bounded finite output."
+        },
+        {
+          "id": "DN-G03",
+          "objective": "Causal predictive residual",
+          "depends_on": [
+            "DN-E04"
+          ],
+          "acceptance": "Golden prediction/residual tests including gap abstention; baseline metrics produced on approved replay with exact target and denominators. No use of target window in its own prediction."
+        },
+        {
+          "id": "DN-G04",
+          "objective": "Fusion profiles and independent calibration",
+          "depends_on": [
+            "DN-G02",
+            "DN-G03",
+            "DN-A02"
+          ],
+          "acceptance": "Bounded fusion, score/coverage/missingness tests; incompatible profile cannot reuse threshold; independent validation and calibration manifests. New profiles remain shadow or experimental until gate passes."
+        },
+        {
+          "id": "DN-G05",
+          "objective": "Digital Twin evidence integration",
+          "depends_on": [
+            "DN-G01",
+            "DN-A03"
+          ],
+          "acceptance": "Real committed data displayed with provenance, absent or incomplete evidence explicitly unavailable, old stored checkpoints remain valid, no live system changes."
+        }
+      ]
+    },
+    {
+      "phase": "T09",
+      "file": "T09_EVALUATION_GATED_RSI.md",
+      "title": "Build bounded self-improvement and rollback",
+      "requirements": [
+        {
+          "id": "DN-R01",
+          "objective": "Approved reference and feedback governance",
+          "depends_on": [
+            "DN-E05",
+            "DN-A03"
+          ],
+          "acceptance": "Consent denial means zero training; poisoned, revoked or unauthorized input excluded, source limits enforceable, redacted manifest/digest and data deletion behavior recorded."
+        },
+        {
+          "id": "DN-R02",
+          "objective": "Drift monitor and candidate search",
+          "depends_on": [
+            "DN-R01"
+          ],
+          "acceptance": "Reproducible candidate from approved inputs, bounded CPU/memory/time, cancel/failed candidate leaves active state unchanged. Legitimate shift and poisoning fixtures, drift not automatic authorization."
+        },
+        {
+          "id": "DN-R03",
+          "objective": "Independent gate and shadow evaluation",
+          "depends_on": [
+            "DN-R02",
+            "DN-E04"
+          ],
+          "acceptance": "Golden gate accepts only all defined criteria; regression/contamination/over-budget/low coverage/insufficient data rejects. Exact candidate digest bound to report; no optimizer changes gate or sees final test repeatedly."
+        },
+        {
+          "id": "DN-R04",
+          "objective": "Atomic manual promotion and rollback",
+          "depends_on": [
+            "DN-R03",
+            "DN-D02"
+          ],
+          "acceptance": "Crash around promotion, stale report, tampered artifact, cancellation, concurrent decision, incompatible rollback, restart and operator rollback fixtures. Active pointer and decision versions coherent, no retroactive rewrite of alerts or security scope."
+        },
+        {
+          "id": "DN-R05",
+          "objective": "Controlled recurring improvement lifecycle",
+          "depends_on": [
+            "DN-R04"
+          ],
+          "acceptance": "Two complete reproducible candidate cycles on disposable approved data, failed and successful gate/approval paths and rollback; no new privileges/network calls, no active mutation from rejected candidate. Native workflow qualification separate."
+        }
+      ]
+    },
+    {
+      "phase": "T10",
+      "file": "T10_DEVICE_UX_AND_PLATFORM_EXPANSION.md",
+      "title": "Finish device-first product experience and qualified platform plan",
+      "requirements": [
+        {
+          "id": "DN-U01",
+          "objective": "Device-centric navigation and enrollment UX",
+          "depends_on": [
+            "DN-P05",
+            "DN-A05"
+          ],
+          "acceptance": "Real renderer interactions tied to typed IPC and committed state, pending/error/empty/denied/revoked/stale paths tested; actual render review narrow and desktop widths, no placeholder buttons."
+        },
+        {
+          "id": "DN-U02",
+          "objective": "Policy, privacy and learning review controls",
+          "depends_on": [
+            "DN-A03",
+            "DN-R04"
+          ],
+          "acceptance": "End-to-end state and denial/rollback UI tests; no hidden auto training, no secrets in renderer state; actual selection and persisted outcomes verified."
+        },
+        {
+          "id": "DN-U03",
+          "objective": "Host-unreachable and background behavior",
+          "depends_on": [
+            "DN-A01"
+          ],
+          "acceptance": "Sleep/quit/network loss/reconnect fixtures, no stale publication, visible and revocable behavior, no unsupported claim of off-LAN continuous alerts. Persistent/background support remains blocked until qualified."
+        },
+        {
+          "id": "DN-U04",
+          "objective": "Windows and Linux capability expansion",
+          "depends_on": [
+            "DN-C03",
+            "DN-B03"
+          ],
+          "acceptance": "Capability and denial states, native toolchain and installed-app evidence when available, exact target tests. Unsupported targets clearly unavailable. Do not count cross-build or shared fixtures as Windows/Linux native."
+        },
+        {
+          "id": "DN-U05",
+          "objective": "Mobile and gateway expansion",
+          "depends_on": [
+            "DN-P01",
+            "DN-F01"
+          ],
+          "acceptance": "Platform-specific permission/lifecycle/visibility and actual device evidence required for advertised collectors. No fake support, no background bypass, no external telemetry relay. A native platform lacking prerequisites recorded BLOCKED or not advertised per explicit scope."
+        }
+      ]
+    },
+    {
+      "phase": "T11",
+      "file": "T11_RESEARCH_AND_RELEASE_QUALIFICATION.md",
+      "title": "Measure research and native product readiness",
+      "requirements": [
+        {
+          "id": "DN-Q01",
+          "objective": "Independent evaluation dataset and protocol",
+          "depends_on": [
+            "DN-E04"
+          ],
+          "acceptance": "Manifest validation passes with exact rights/source/time/device/labels and nonoverlap. If data missing, evaluation CLI and fixtures implemented but empirical result blocked."
+        },
+        {
+          "id": "DN-Q02",
+          "objective": "Comparative model and adaptation evaluation",
+          "depends_on": [
+            "DN-Q01",
+            "DN-G04",
+            "DN-R03"
+          ],
+          "acceptance": "Reproducible commands/results, actual denominators, model/feature/data digest, split and resource measurements; no unsupported accuracy, prediction horizon or novelty claim. If independent inputs absent, no candidate promotion."
+        },
+        {
+          "id": "DN-Q03",
+          "objective": "System performance and stress qualification",
+          "depends_on": [
+            "DN-D03",
+            "DN-A04",
+            "DN-F03"
+          ],
+          "acceptance": "Candidate-bound measurement logs with hardware, duration, counts, coverage and limitations, resource limits met or supported capacity reduced based on evidence. No extrapolated throughput claim."
+        },
+        {
+          "id": "DN-Q04",
+          "objective": "Security and failure regression matrix",
+          "depends_on": [
+            "DN-A03",
+            "DN-R04",
+            "DN-P04",
+            "DN-F03"
+          ],
+          "acceptance": "Actual negative control outcomes and regressions, no unsafe fallback or high/critical unresolved defect in claimed supported path. Native permission and secure store qualification explicitly separated."
+        },
+        {
+          "id": "DN-Q05",
+          "objective": "Native clean candidate and distribution gates",
+          "depends_on": [
+            "DN-Q04",
+            "DN-A06",
+            "DN-F05"
+          ],
+          "acceptance": "All applicable native/candidate evidence recorded against exact digest; ad hoc internal smoke not commercial release. Missing hardware/permissions, Developer ID/notarization, trust roots, rights and owner approvals remain blocked. No invented release."
+        },
+        {
+          "id": "DN-Q06",
+          "objective": "Research manuscript and product documentation",
+          "depends_on": [
+            "DN-Q01",
+            "DN-B01"
+          ],
+          "acceptance": "Source-linked reproducibility and honest claims; no AGI, new math, universal detection, unsupported platforms or future attack horizon marketed. Paper clearly distinguishes current and proposed features."
+        }
+      ]
+    },
+    {
+      "phase": "T12",
+      "file": "T12_FINAL_COMPLETION_GATE.md",
+      "title": "Audit acceptance and continue all remaining work",
+      "requirements": [
+        {
+          "id": "DN-Z01",
+          "objective": "Complete requirement-by-requirement reconciliation",
+          "depends_on": [
+            "DN-B01"
+          ],
+          "acceptance": "Every requirement has a recorded criterion state and evidence or precise blocker, and the next actionable ID is selected. No subjective percentage used as completion."
+        },
+        {
+          "id": "DN-Z02",
+          "objective": "Final integrated acceptance",
+          "depends_on": [
+            "DN-Z01",
+            "DN-Q04"
+          ],
+          "acceptance": "All achievable implementation and verification criteria passed for stated supported scope, all unresolved external criteria explicitly blocked. Full commercial/research claims only after corresponding gates. Any failure routes to original requirement and resumes loop."
+        },
+        {
+          "id": "DN-Z03",
+          "objective": "Checkpoint and mandatory continuation",
+          "depends_on": [
+            "DN-Z01"
+          ],
+          "acceptance": "Resume checkpoint is actionable and preserves owner changes. Stop only after no remaining actionable criterion or real execution interruption; never announce 100% if any criterion pending/blocked."
+        }
+      ]
+    }
+  ],
+  "requirement_count": 57,
+  "phase_count": 12
+}

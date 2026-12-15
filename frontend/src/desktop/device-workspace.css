@@ -1,0 +1,195 @@
+/*
+ * [INPUT]: Uses the desktop theme for local registry, enrollment and inspector surfaces.
+ * [OUTPUT]: Provides responsive device list and detail layouts and source-scoped Fleet spacing.
+ * [POS]: The Devices route owns these layouts. The shared workspace styles own the palette and focus indicators.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+.device-workspace {
+  container: device-workspace / inline-size;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.device-enrollment {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+  padding-block: 0.625rem;
+  border-block: 1px solid rgb(var(--dn-hairline));
+}
+
+.device-enrollment-status,
+.device-registry-filter,
+.device-registry-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 0.625rem;
+  row-gap: 0.375rem;
+}
+
+.device-enrollment-note {
+  padding-block: 0.5rem 0.75rem;
+}
+
+.device-enrollment-actions,
+.device-join-methods {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.device-enrollment-actions > div {
+  padding-block: 0.75rem;
+  border-block-start: 1px solid rgb(var(--dn-hairline));
+}
+
+.device-join-methods {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.device-join-methods button {
+  justify-content: flex-start;
+  min-width: 0;
+  text-align: left;
+}
+
+.device-browser,
+.device-registry-toolbar {
+  display: grid;
+  min-width: 0;
+  gap: 0.625rem;
+}
+
+.device-registry {
+  min-width: 0;
+  border: 1px solid rgb(var(--dn-hairline));
+  background: rgb(var(--dn-surface-1));
+}
+
+.device-registry-toolbar,
+.device-registry-summary,
+.device-registry-pagination {
+  padding: 0.625rem 0.75rem;
+}
+
+.device-registry-summary,
+.device-registry-pagination {
+  border-block-start: 1px solid rgb(var(--dn-hairline));
+}
+
+.device-registry-toolbar > p,
+.device-registry-summary {
+  color: rgb(var(--dn-ink-muted));
+}
+
+.device-registry-list {
+  max-block-size: 13rem;
+  overflow-y: auto;
+  border-block-start: 1px solid rgb(var(--dn-hairline));
+}
+
+.device-registry-list > li + li {
+  border-block-start: 1px solid rgb(var(--dn-hairline));
+}
+
+.device-registry-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  width: 100%;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  color: rgb(var(--dn-ink));
+  text-align: start;
+}
+
+.device-workspace .device-registry .device-registry-row:focus-visible {
+  outline-offset: -3px;
+}
+
+.device-registry-row[aria-expanded="true"] {
+  background: rgb(var(--dn-accent-wash));
+}
+
+.device-registry-row code {
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .device-registry-row[aria-expanded="false"]:hover {
+    background: rgb(var(--dn-surface-2));
+  }
+}
+
+.device-inspector {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid rgb(var(--dn-hairline));
+  background: rgb(var(--dn-surface-1));
+  overflow-wrap: anywhere;
+}
+
+.device-inspector-empty {
+  display: none;
+}
+
+.device-identity {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.device-identity dd {
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--dn-ink));
+}
+
+.device-inspector-revocation,
+.device-observations {
+  display: grid;
+  gap: 0.75rem;
+  padding-block-start: 0.875rem;
+  border-block-start: 1px solid rgb(var(--dn-hairline));
+}
+
+.device-inspector-revocation {
+  justify-items: start;
+}
+
+.fleet-source-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+
+@container device-workspace (min-width: 42rem) {
+  .device-browser {
+    grid-template-columns: minmax(16rem, 0.82fr) minmax(0, 1.18fr);
+    align-items: start;
+  }
+
+  .device-inspector-empty {
+    display: grid;
+  }
+
+  .device-registry-list {
+    max-block-size: 24rem;
+  }
+
+  .device-enrollment-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block-start: 1px solid rgb(var(--dn-hairline));
+  }
+
+  .device-enrollment-actions > div {
+    border-block-start: 0;
+  }
+
+  .device-enrollment-actions > div + div {
+    padding-inline-start: 0.75rem;
+    border-inline-start: 1px solid rgb(var(--dn-hairline));
+  }
+}

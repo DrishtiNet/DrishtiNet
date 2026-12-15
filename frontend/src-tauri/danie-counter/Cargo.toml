@@ -1,0 +1,9 @@
+[package]
+name = "danie-counter"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Std-only v1 aggregate counter frames. Callers inject signature hex; this crate does not sign."
+
+[lib]
+path = "src/lib.rs"

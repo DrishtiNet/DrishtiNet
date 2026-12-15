@@ -1,0 +1,339 @@
+{
+  "timestamp": "2026-09-28T15:50:37.936150+00:00",
+  "horizon": 3,
+  "classes": [
+    "NORMAL_CONTINUATION",
+    "SUSPICIOUS_CONTINUATION",
+    "LIKELY_ESCALATION",
+    "POTENTIAL_LATERAL_MOVEMENT",
+    "POTENTIAL_RECONNAISSANCE_CONTINUATION"
+  ],
+  "input_features": [
+    "flow_duration",
+    "total_fwd_packets",
+    "total_bwd_packets",
+    "total_fwd_bytes",
+    "total_bwd_bytes",
+    "flow_bytes_per_sec",
+    "flow_packets_per_sec",
+    "fwd_iat_mean",
+    "fwd_iat_std",
+    "fwd_iat_max",
+    "fwd_iat_min",
+    "bwd_iat_mean",
+    "bwd_iat_std",
+    "flag_syn_count",
+    "flag_ack_count",
+    "flag_fin_count",
+    "flag_rst_count",
+    "flag_psh_count",
+    "flag_urg_count",
+    "fwd_avg_bytes_per_pkt",
+    "bwd_avg_bytes_per_pkt",
+    "active_mean",
+    "idle_mean",
+    "port_scan_score",
+    "mean_ttl",
+    "mean_tcp_window",
+    "payload_entropy"
+  ],
+  "split_strategy": "Chronological partition (70/15/15) with 8-step buffer gap (Zero Leakage)",
+  "models": {
+    "lstm_forecaster": {
+      "checkpoint": "lstm_forecaster.pt",
+      "metrics": {
+        "overall_accuracy": 0.9205,
+        "overall_macro_f1": 0.9107,
+        "horizon_steps": {
+          "T+1": {
+            "accuracy": 0.9566,
+            "macro_f1": 0.953,
+            "weighted_f1": 0.9566,
+            "precision": 0.9574,
+            "recall": 0.9566,
+            "calibration_error": 0.0881,
+            "confusion_matrix": [
+              [
+                1080,
+                0,
+                38,
+                0,
+                0
+              ],
+              [
+                0,
+                407,
+                0,
+                37,
+                0
+              ],
+              [
+                0,
+                37,
+                873,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                444,
+                0
+              ],
+              [
+                37,
+                0,
+                0,
+                0,
+                481
+              ]
+            ]
+          },
+          "T+2": {
+            "accuracy": 0.9135,
+            "macro_f1": 0.9062,
+            "weighted_f1": 0.9135,
+            "precision": 0.9166,
+            "recall": 0.9135,
+            "calibration_error": 0.0803,
+            "confusion_matrix": [
+              [
+                1044,
+                0,
+                75,
+                0,
+                0
+              ],
+              [
+                0,
+                370,
+                0,
+                74,
+                0
+              ],
+              [
+                0,
+                74,
+                835,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                444,
+                0
+              ],
+              [
+                74,
+                0,
+                0,
+                0,
+                444
+              ]
+            ]
+          },
+          "T+3": {
+            "accuracy": 0.8914,
+            "macro_f1": 0.8729,
+            "weighted_f1": 0.8907,
+            "precision": 0.9027,
+            "recall": 0.8914,
+            "calibration_error": 0.0775,
+            "confusion_matrix": [
+              [
+                1118,
+                0,
+                0,
+                0,
+                2
+              ],
+              [
+                0,
+                333,
+                0,
+                111,
+                0
+              ],
+              [
+                38,
+                111,
+                759,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                444,
+                0
+              ],
+              [
+                111,
+                0,
+                0,
+                0,
+                407
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "transformer_forecaster": {
+      "checkpoint": "transformer_forecaster.pt",
+      "metrics": {
+        "overall_accuracy": 0.9183,
+        "overall_macro_f1": 0.9087,
+        "horizon_steps": {
+          "T+1": {
+            "accuracy": 0.9566,
+            "macro_f1": 0.953,
+            "weighted_f1": 0.9566,
+            "precision": 0.9574,
+            "recall": 0.9566,
+            "calibration_error": 0.0877,
+            "confusion_matrix": [
+              [
+                1080,
+                0,
+                38,
+                0,
+                0
+              ],
+              [
+                0,
+                407,
+                0,
+                37,
+                0
+              ],
+              [
+                0,
+                37,
+                873,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                444,
+                0
+              ],
+              [
+                37,
+                0,
+                0,
+                0,
+                481
+              ]
+            ]
+          },
+          "T+2": {
+            "accuracy": 0.9126,
+            "macro_f1": 0.9054,
+            "weighted_f1": 0.9126,
+            "precision": 0.9156,
+            "recall": 0.9126,
+            "calibration_error": 0.0756,
+            "confusion_matrix": [
+              [
+                1041,
+                0,
+                76,
+                0,
+                2
+              ],
+              [
+                0,
+                370,
+                0,
+                74,
+                0
+              ],
+              [
+                0,
+                74,
+                835,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                444,
+                0
+              ],
+              [
+                74,
+                0,
+                0,
+                0,
+                444
+              ]
+            ]
+          },
+          "T+3": {
+            "accuracy": 0.8858,
+            "macro_f1": 0.8678,
+            "weighted_f1": 0.8853,
+            "precision": 0.8948,
+            "recall": 0.8858,
+            "calibration_error": 0.0722,
+            "confusion_matrix": [
+              [
+                1094,
+                0,
+                0,
+                0,
+                26
+              ],
+              [
+                0,
+                332,
+                1,
+                111,
+                0
+              ],
+              [
+                38,
+                111,
+                759,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                444,
+                0
+              ],
+              [
+                105,
+                0,
+                0,
+                0,
+                413
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "gnn_forecaster": {
+      "checkpoint": "gnn_forecaster.pt",
+      "architecture": "GNN + Topological Velocity (Delta Nodes, Delta Edges, Degree Fan-out)"
+    },
+    "fusion_forecaster": {
+      "checkpoint": "fusion_forecaster.pt",
+      "architecture": "Bimodal Fusion (LSTM Temporal Emb 128-d + Graph Dynamics Emb 64-d)"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "rights": {
+    "authorization": "synthetic_fixture_only",
+    "statement": "Invalid correctness fixture. Train and test share an id."
+  },
+  "source": {
+    "kind": "synthetic",
+    "provenance": "danie_qualification synthetic fixture with an overlapping split"
+  },
+  "time_bounds": {
+    "start": "2026-01-01T00:00:00+00:00",
+    "end": "2026-01-01T01:00:00+00:00"
+  },
+  "device_ids": [
+    "device-a",
+    "device-b"
+  ],
+  "label_availability": {
+    "independent": false,
+    "description": "No independent labels are available for this fixture."
+  },
+  "split_id": "synthetic-split-overlap",
+  "nonoverlap_declaration": {
+    "declared": true,
+    "train_ids": [
+      "train-1",
+      "shared-1"
+    ],
+    "validation_ids": [
+      "validation-1"
+    ],
+    "calibration_ids": [
+      "calibration-1"
+    ],
+    "test_ids": [
+      "shared-1"
+    ]
+  }
+}

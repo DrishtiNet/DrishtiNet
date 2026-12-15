@@ -1,0 +1,73 @@
+/*
+ * [INPUT]: depends on tokens.css for Mint-Pearl, SeaGreen, neumorphic shadow, and Emil motion tokens
+ * [OUTPUT]: provides Mint-Pearl and SeaGreen styles for EntryAnimation curtain
+ * [POS]: entry curtain stylesheet imported by EntryAnimation.tsx and Landing.tsx
+ * [PROTOCOL]: Update this header on change, then check GEMINI.md
+ */
+@import "./tokens.css";
+
+/* Entry curtain styles: Mint-Pearl + Deep Ink + SeaGreen Tactile Controls */
+.sleek-entry-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: #f2f7f5;
+  color: #0f211d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.sleek-shimmer-text {
+  color: #0f211d;
+}
+
+.sleek-skip-hint {
+  position: absolute;
+  bottom: 32px;
+  min-height: 44px;
+  font-family: var(--font-family-mono, "JetBrains Mono", monospace);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #2d4640;
+  transition: transform 160ms var(--ease-out),
+    color 180ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+  cursor: pointer;
+  background: #fbfdfc;
+  border: 1px solid #bfd1ca;
+  border-radius: 10px;
+  padding: 10px 18px;
+  box-shadow: var(--shadow-card);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sleek-skip-hint:hover {
+    color: #0f211d;
+    background: #ffffff;
+    border-color: #a5e3cb;
+    transform: translateY(-1px);
+  }
+}
+
+.sleek-skip-hint:active {
+  transform: scale(0.97);
+}
+
+.sleek-skip-hint:focus-visible {
+  outline: 2px solid #187a5b;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sleek-skip-hint,
+  .sleek-skip-hint:active {
+    transition: none;
+    transform: none;
+  }
+}

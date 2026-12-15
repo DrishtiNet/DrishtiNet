@@ -1,0 +1,9 @@
+[package]
+name = "danie-pairing"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "danie-qr-v1 invitation codec. The desktop binary links it and must not return the secret over IPC."
+
+# No third-party dependencies. The desktop package depends on this path.
+# Do not reimplement the codec beside endpoint_invitation_bundle.rs.

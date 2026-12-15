@@ -1,0 +1,96 @@
+/*
+ * [INPUT]: imports tokens.css Mint-Pearl, SeaGreen, soft neumorphic shadow, and Emil motion tokens
+ * [OUTPUT]: styles .network-graph canvas frame, legend pill, and node tooltip
+ * [POS]: component stylesheet imported by NetworkGraph.tsx
+ * [PROTOCOL]: Update this header on change, then check GEMINI.md
+ */
+@import "../../features/landing/tokens.css";
+
+.network-graph {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fbfdfc;
+  border: 1px solid #d8e4df;
+  box-shadow: var(--shadow-card);
+}
+
+.network-graph canvas {
+  display: block;
+  cursor: crosshair;
+}
+
+/* Legend */
+.network-graph__legend {
+  position: absolute;
+  bottom: 1rem;
+  left: 1.25rem;
+  display: flex;
+  gap: 1.25rem;
+  padding: 0.5rem 1rem;
+  background: rgba(251, 253, 252, 0.94);
+  border: 1px solid #d8e4df;
+  border-radius: 100px;
+  font-family: var(--font-family-mono, "JetBrains Mono", monospace);
+  font-size: 12px;
+  color: #2d4640;
+  letter-spacing: 0.03em;
+}
+
+.network-graph__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.network-graph__legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Tooltip */
+.network-graph__tooltip {
+  position: absolute;
+  padding: 0.5rem 0.85rem;
+  background: #ffffff;
+  border: 1px solid #bfd1ca;
+  border-radius: 10px;
+  box-shadow: var(--shadow-lift);
+  pointer-events: none;
+  z-index: 10;
+  animation: tooltipFadeIn 0.18s var(--ease-out);
+}
+
+.network-graph__tooltip-label {
+  font-family: var(--font-family-primary, "Manrope", sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f211d;
+  white-space: nowrap;
+}
+
+.network-graph__tooltip-type {
+  font-family: var(--font-family-mono, "JetBrains Mono", monospace);
+  font-size: 11px;
+  color: #187a5b;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .network-graph__tooltip {
+    animation: none;
+  }
+}

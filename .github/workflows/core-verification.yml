@@ -1,0 +1,170 @@
+# [INPUT]: Uses dependency manifests, lockfiles, per-job npm caches and repository fixtures.
+# [OUTPUT]: Reports regression tests, builds, offline install checks, and dependency findings.
+# [POS]: Runs source-level verification on hosted Ubuntu runners.
+# [PROTOCOL]: Update this header on change, then check AGENTS.md
+name: Core verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-verification-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: Backend regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: backend
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.13'
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            .github/workflows/core-verification.yml
+      - name: Install CPU test dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.15.0+cpu'
+          python -m pip install -r requirements.txt email-validator
+      - name: Run each regression module in a fresh interpreter
+        run: |
+          shopt -s failglob
+          failed=0
+          for module in tests/test_*.py; do
+            printf '\nRunning %s\n' "$module"
+            python -B -m unittest discover -s tests -p "${module##*/}" -q || failed=1
+          done
+          exit "$failed"
+
+  renderer:
+    name: Renderer tests and builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.22.3'
+          package-manager-cache: false
+      - name: Acquire renderer archives in a fresh npm cache
+        run: |
+          mkdir "$RUNNER_TEMP/npm-cache" "$RUNNER_TEMP/npm-seed"
+          cp package.json package-lock.json "$RUNNER_TEMP/npm-seed/"
+          npm ci --prefix "$RUNNER_TEMP/npm-seed" --cache "$RUNNER_TEMP/npm-cache" --include=dev --include=optional --ignore-scripts --no-audit --no-fund
+      - name: Verify renderer archives and install offline
+        run: |
+          test ! -e node_modules
+          node ../scripts/installer/npm-lock-cache.mjs verify package-lock.json "$RUNNER_TEMP/npm-cache"
+          npm ci --cache "$RUNNER_TEMP/npm-cache" --offline --include=dev --include=optional --ignore-scripts --no-audit --no-fund
+      - run: npm test -- --run
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run build -- --mode desktop-release
+
+      - name: Test the offline npm archive verifier
+        run: node --test scripts/installer/npm-lock-cache.test.mjs
+        working-directory: .
+
+  protocol:
+    name: Standalone ${{ matrix.crate }} protocol tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [danie-pairing, danie-counter, danie-flow]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.95.0 --profile minimal
+      - run: cargo +1.95.0 test --offline --locked --manifest-path "frontend/src-tauri/$CRATE/Cargo.toml"
+        env:
+          CRATE: ${{ matrix.crate }}
+
+  npm-audit:
+    name: npm audit (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [frontend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.22.3'
+      - run: npm audit --audit-level=high
+        working-directory: ${{ matrix.project }}
+
+  rust-audit:
+    name: RustSec audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.95.0 --profile minimal
+      - run: cargo +1.95.0 install cargo-audit --version 0.22.2 --locked
+      - run: cargo +1.95.0 audit --file frontend/src-tauri/Cargo.lock
+
+  python-audit:
+    name: Python dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.13'
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            packaging/engine/requirements-build.txt
+            .github/workflows/core-verification.yml
+      - name: Install scanner and audited dependencies in separate environments
+        run: |
+          python -m venv "$RUNNER_TEMP/audit"
+          "$RUNNER_TEMP/audit/bin/python" -m pip install 'pip-audit==2.10.1'
+          python -m venv "$RUNNER_TEMP/backend"
+          python -m venv "$RUNNER_TEMP/engine"
+          for environment in backend engine; do
+            "$RUNNER_TEMP/$environment/bin/python" -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.15.0+cpu'
+          done
+          "$RUNNER_TEMP/backend/bin/python" -m pip install -r backend/requirements.txt email-validator
+          "$RUNNER_TEMP/engine/bin/python" -m pip install -r packaging/engine/requirements-build.txt
+      - name: Audit the backend and engine dependency environments
+        run: |
+          failed=0
+          for environment in backend engine; do
+            echo "Auditing $environment dependencies"
+            packages=$("$RUNNER_TEMP/$environment/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+            "$RUNNER_TEMP/audit/bin/pip-audit" --path "$packages" || failed=1
+          done
+          exit "$failed"

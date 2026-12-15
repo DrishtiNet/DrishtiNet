@@ -1,0 +1,8 @@
+[package]
+name = "danie-flow"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Standalone std-only danie-flow-v1 metadata codec. Not a workspace member."
+
+[dependencies]

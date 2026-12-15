@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+[INPUT]: The macOS Tauri signing configuration.
+[OUTPUT]: Camera access eligibility for the app's explicit QR scan.
+[POS]: Allows the native bridge to ask macOS for a camera decision.
+[PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
+<plist version="1.0">
+<dict>
+    <key>com.apple.security.device.camera</key>
+    <true/>
+</dict>
+</plist>

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "website/src/styles/docs.css"
+        ],
+        "createdAt": "2026-11-28T14:49:26.339Z",
+        "reason": "Rebrand brief: preserve the existing documentation typography, which defines and uses Inter."
+      }
+    ]
+  }
+}

@@ -1,0 +1,195 @@
+# frontend/src-tauri/
+
+> L2 | Parent: [Project map](../../GEMINI.md)
+
+- `Cargo.toml` and `Cargo.lock` declare and pin the native application dependencies. Test builds enable Tauri's mock runtime feature.
+- `build.rs` generates Tauri metadata and fixed command permissions. It requires stable Rust on x86_64 to keep SPAKE2's pinned dependency out of the affected AVX-512 path. For macOS it embeds bounded rollback policy bytes.
+- `tauri.conf.json` selects the bundled React page, the macOS launcher beside the app executable, and the shared `sidecar/runtime/` resource destination.
+- `tauri.windows.conf.json` selects the current-user NSIS installer, embedded offline WebView2, and the Windows IPC origin. The app launches `sidecar/runtime/drishtinet-engine.exe` from its resource directory.
+- `capabilities/default.json` grants fixed provider status, workspace, native file, and monitoring operations to the local main window.
+- `capabilities/windows-primary.json` grants only runtime status and primary inventory, graph, and diagnostics reads to the Windows main window.
+- `icons/icon.png` supplies the application icon.
+- `src/main.rs` owns the main window, launch-scoped workspace selection, and supervisor thread. On macOS it matches the capture request to the pinned root and generation, excludes other native file actions, drains the renderer, joins telemetry workers, and confirms engine reaping. Capture ownership retains the backup reservation until helper exit. Releasing ownership permits restart on the launch root. A renderer drain timeout withholds ownership and also permits restart after confirmed child exit. Quit blocks helper launch and restart. Ordinary quit attempts final delivery after the renderer drain. On Windows, it places the WebView2 profile outside the engine's private workspace path.
+- `src/ai_provider_approval.rs` binds one-use provider approval to the live session, operation ID and exact request.
+- `src/byok_commands.rs` maps the fixed external provider IPC commands to independently scoped native provider state.
+- `src/byok_provider.rs` selects the fixed destination and credential header and projects provider-specific requests, catalogs and text.
+- `src/byok_workspace.rs` binds each operation to a ready workspace, canonical launch root and provider-specific credential record. Custom credentials also bind the canonical base URL.
+- `src/ai_provider_keychain.rs` scopes provider credentials to an exact native account and checks presence by item reference.
+- `src/ai_provider_status.rs` owns default-off Ollama settings, the single operation slot, native consent, and installed model admission. A scoped proposal and generic text generation share the same bounded provider session.
+- `src/ai_provider_status_tests.rs` exercises provider operation admission, identity retirement and bounded generic cancellation.
+- `src/ai_provider_generation.rs` dispatches bounded Chat requests and verifies the exact selected model both before and after the contained request.
+- `src/ai_ollama_advisory.rs` binds local proposal consent to the exact finding, snapshot, model, context and nonce. A 15-second post-consent deadline spans revalidation, generation and citation resolution. Private audit admission and outcome gate publication.
+- `src/ai_ollama_advisory_tests.rs` rejects malformed aliases, unoffered pairs, stale evidence, wrong scopes and mismatched cancellation nonces.
+- `src/gemini_api.rs` freezes catalog requests and fixed defensive topic or public CVE prompts. It projects bounded text and optional provider token counts.
+- `src/gemini_audit.rs` atomically records bounded admission and outcome codes per external provider and in a separate local advisory journal. A failed admission record prevents transport.
+- `src/gemini_broker.rs` shares macOS BYOK session admission, scoped credential changes, native review, cancellation, rate limits and provider switching.
+- `src/custom_provider_endpoint.rs` canonicalizes native-entered HTTPS bases and derives fixed compatible operation paths.
+- `src/custom_provider_endpoint_tests.rs` verifies port, authority and path admission with synthetic inputs.
+- `src/gemini_https.rs` connects to a vetted address with system TLS and sends the provider-owned request.
+- `src/gemini_https_tests.rs` verifies the transport with synthetic DNS, TLS, stream and response fixtures.
+- `src/gemini_input.rs` collects the masked key and bounded task input in parented native sheets.
+- `src/gemini_profile.rs` atomically publishes separate provider records with staged, active and retired credential references outside workspace archives.
+- `src/anthropic_api.rs` prepares versioned Models and Messages requests and validates active Haiku model IDs, completion and optional usage.
+- `src/anthropic_api_tests.rs` covers the fixed catalog, generation, limits and response validation with synthetic inputs.
+- `src/chat_completions_api.rs` freezes separate fixed-origin Groq and NVIDIA NIM model and text requests and validates completed assistant responses and optional usage.
+- `src/chat_completions_api_tests.rs` covers both providers’ request, catalog and response contracts with offline fixtures.
+- `src/capture_preview_pcapng.rs` streams Ethernet Enhanced Packet Blocks using bounded section-local interfaces and clocks.
+- `src/capture_preview_pcapng_tests.rs` covers section framing, interface limits, timestamps and cancellation.
+- `src/capture_preview.rs` owns a read-only macOS picker for Ethernet PCAP, PCAPNG, and flow CSV. Packet parsing returns transient flow metadata. The sidecar returns an aggregate for CSV. An explicit save sends only a packet aggregate.
+- `src/capture_preview_tests.rs` covers classic PCAP framing, limits, cancellation and the bounded flow CSV response.
+- `src/capture_flow_metadata.rs` shares a borrowed Ethernet header decoder with the live source and aggregates IPv4 and IPv6 TCP and UDP flows for offline capture.
+- `src/capture_flow_metadata_tests.rs` covers frame decoding, aggregation, fragmentation and flow limits.
+- `src/openai_api.rs` prepares fixed Models and Responses requests and validates approved text models, completion and optional usage counts.
+- `src/backup_files.rs` grants one encrypted archive source or destination or one unchanged local SQLite export, and publishes archives without replacement.
+- `src/backup_keychain.rs` reads the original Keychain backup key and creates it only when missing.
+- `src/backup_operations.rs` exports from the launch workspace and stages archive recoveries and legacy export imports under the primary root. It tracks private installer verification before capture. A single reservation admits sequential set inspection and replay as well as capture and set verification. Quit and timeout kill and reap the tracked pipe helper.
+- `src/recovery_consent.rs` confirms next-launch workspace changes in a native dialog.
+- `src/recovery_resolver.rs` lists contained private recovery copies by opaque ID and resolves their roots for native callers.
+- `src/recovery_selection.rs` preserves legacy next-launch choices and stores paired activation tickets in a bounded versioned record. Scheduling atomically preserves the prior active choice for launch fallback. A confirmed primary reset accepts malformed contents in a private record.
+- `src/recovery_workspace.rs` serves engine-independent recovery IPC. It resolves paired tickets inside the app workspace, promotes a ready trial, and preserves the active choice on failure.
+- `src/desktop_features.rs` projects typed workspace and forecast provenance fields and binds each native file action to its engine generation.
+- `src/desktop_intelligence.rs` brokers fixed prediction, evidence, simulation and topology checkpoint commands. Explicit checkpoint replay uses the existing private read operation and checks the returned digest and bounded path and valuation shapes. New advisory decisions use a scoped native confirmation. Exact saved receipts require only a read.
+- `src/desktop_intelligence_checkpoint_tests.rs` checks closed legacy and replay request framing, exact saved digest, bounded paths and canonical decimal conditional valuation.
+- `src/desktop_intelligence_asset_observations.rs` prepares a scope-bound package attestation, confirms the exact fields in a Cancel-default native sheet, and commits through the current primary engine. Separate fixed commands list history and read an uncertain receipt.
+- `src/desktop_intelligence_asset_observations_tests.rs` checks malformed offers, exact consent and receipt binding, explicit null values and lossless history cursors.
+- `src/desktop_intelligence_package.rs` binds the primary workspace, current asset snapshot, explicit npm version and granted range file to a bounded read-only package comparison. `src/desktop_intelligence_package_tests.rs` checks selectors, picker file admission, transport caps and echoed provenance.
+- `src/desktop_analysis.rs` bounds explicit analysis text, checks engine generation and returns only typed URL observations and declared configuration findings.
+- `src/counterfactual_state.rs` owns the native simulation slot and invalidates runs when the engine generation retires.
+- `src/counterfactual_types.rs` validates simulation selectors and bounded before and after paths. Manual asset isolation requires exact retained paths and stays outside the native advisory proposal and receipt types.
+- `src/evidence_graph_types.rs` projects stored topology, scoped asset details, bounded reachability destinations, checkpoint metadata, coverage, exact cents and local summaries across IPC.
+- `src/intel_pack_files.rs` grants one bounded native read for a signed advisory pack or the detached range file authenticated by the active pack.
+- `src/desktop_monitor.rs` binds consented sampling to the current engine journal. Neighbor approval and saving bind evidence to the active epoch, generation and interface. Retirement detaches workers under the runtime lock and joins them outside it. Counted cleanup ownership fences new monitor and live-flow starts until all detached workers stop.
+- `src/desktop_monitor_pause.rs` applies an admitted pause to the exact monitor epoch and journal session. Its cleanup owner remains active through worker termination and terminal verification. A verified result requires the original engine and the paused successor epoch.
+- `src/desktop_monitor_pause_action.rs` owns one preview, named native confirmation and scoped audit attempt. It requires a newly acknowledged admission before dispatch and replays the latest exact terminal outcome if an IPC reply is lost.
+- `src/desktop_monitor_tests.rs` checks exact neighbor save scope, final delivery rules, blocked detached cleanup and overlapping cleanup owners.
+- `src/desktop_pairing.rs` owns host file, QR and text invitations, generation-scoped join cancellation, and the host registry receipt. Revocation confirms the selected endpoint and credential and retires that credential's transport after commit.
+- `src/desktop_pairing_join.rs` binds file, PNG, camera and native invitation text dialogs to the pending join request before handing ownership to the enrollment worker. It preserves the exact host pins for the joining endpoint after a committed receipt.
+- `src/desktop_pairing_tests.rs` verifies generation-scoped pairing receipts, invitation expiry and LAN address policy.
+- `src/danie_fusion.rs` reads exact retained evidence for one enrolled credential and cutoff. It checks typed component provenance, clock intervals and abstention against the current workspace generation.
+- `src/danie_fusion_tests.rs` covers all six shadow profiles, abstentions and evidence or credential substitution at the native projection.
+- `src/danie_incidents.rs` validates legacy and snapshot incident pages, outbox state and saved evidence on the primary Mac. A native sheet binds each confirmed review to the incident, action and engine generation.
+- `src/danie_model.rs` reports the served lab artifact and scopes native training consent. Evaluation revalidates the reviewed manifest and candidate digests after a separate native confirmation. Activation uses a different generation-bound approval and an exact receipt reader.
+- `src/danie_evaluation_schedule.rs` confirms a private laboratory schedule's candidate, baseline, custodian plan, cadence and expiry. It rejects changed offers and stops by exact schedule ID.
+- `src/danie_peer_status.rs` exposes the selected peer’s recorded monitoring state on the primary Mac. It checks the endpoint, generation and response version. V2 adds an authorization ID and verified counter interval bounds. The host approval sheet binds consent to the selected fingerprint. A separate reference approval sheet binds eligible committed counter windows to one active authorization period and sequence.
+- `src/desktop_live_flow.rs` collects native capture consent and optional separate storage consent for the exact interface and local addresses. It fences starts after scope changes and while detached workers stop. History returns bounded pages and lossless cursor strings.
+- `src/desktop_tray.rs` publishes monitor activity and provides native pause, window activation, and quit. Its capture submenu lists exact approved releases. **Replay verified rollback set** lists only releases approved for manifest V2.
+- `src/endpoint_enrollment.rs` owns a one-use invitation, admits one proof attempt and binds operator approval to the verified peer. The macOS test target exercises the boundary ahead of native listener integration.
+- `src/endpoint_enrollment_proof.rs` binds a consuming P-256 challenge to the invitation, generation and listener key. macOS Security verifies the peer signature.
+- `src/endpoint_enrollment_proof_tests.rs` covers scoped proof verification, expiry, key substitution and the one-use invitation lifecycle with synthetic keys.
+- `src/endpoint_enrollment_protocol.rs` encodes fixed v1 enrollment frames and rejects invalid headers before reading payloads. It uses the native proof contract for key and transcript sizes.
+- `src/endpoint_enrollment_protocol_tests.rs` exercises both frame directions, fragmented reads and malformed input in memory.
+- `src/endpoint_enrollment_exchange.rs` binds decoded frames to the current invitation, accepts one proof attempt, and returns an accepted endpoint ID after the confirmed registry commit.
+- `src/endpoint_enrollment_exchange_tests.rs` covers invitation replacement, confirmation denial, uncertain persistence, and the authenticated registry receipt in the macOS test target.
+- `src/endpoint_enrollment_io.rs` drives one framed exchange against the live enrollment scope and holds stream I/O outside the decision fence.
+- `src/endpoint_enrollment_io_tests.rs` covers fragmented I/O, stale invitations, expiry and uncertain persistence.
+- `src/endpoint_invitation_bundle.rs` bounds native invitation transfer and zeroizes the secret and encoded bytes.
+- `src/endpoint_invitation_bundle_tests.rs` covers fixed wire shape, expiry, address and length validation.
+- `src/endpoint_pairing_consent.rs` uses separate parented macOS sheets for listener scope, join destination, verified enrollment and stored-peer revocation.
+- `src/endpoint_pairing_identity.rs` validates a local root and IP-bound leaf against a Keychain-held pairing key. It requires explicit identity retirement.
+- `src/endpoint_pairing_identity_tests.rs` uses fake storage to cover identity creation, expiry, scope changes and duplicate insertion.
+- `src/endpoint_pairing_camera.rs` fences one native camera invitation scan to its workspace generation. After decoding the QR, it retains cancellation ownership through native review and short code entry until the pairing worker takes over. Its bridge fixtures cover stale callbacks, cancellation, denied permission, expiry and ambiguous capture.
+- `src/pairing_camera.m` reads QR metadata from an entitled, consented AVFoundation session. The serial queue stops capture on one invitation, cancellation, expiry or source failure.
+- `Info.plist` supplies the macOS pairing camera purpose string.
+- `PairingCamera.entitlements.plist` supplies camera eligibility when Tauri signs the macOS bundle.
+- `src/endpoint_pairing_qr.rs` presents either the QR or its exact long invitation text and shows the eight-digit code separately. Bounded Core Image PNG and native secure text input restore the same root and leaf pins. The positive fixture renders the native QR to PNG and imports it through the production decoder.
+- `src/danie_pake.rs` generates short codes and wraps the existing SPAKE2 host and endpoint roles. `src/danie_pake_wire.rs` confirms both keys on pinned TLS and returns the verified host generation before one-use QR enrollment.
+- `src/endpoint_pairing_host.rs` owns one default-off listener and invitation per host action. It closes the accepted socket on retirement and confirms the exact peer before the durable registry commit.
+- `src/endpoint_pairing_host_tests.rs` exercises idle expiry, one-use admission, cancellation and the commit boundary over disposable loopback.
+- `src/desktop_endpoint_rotation.rs` exports a consented pinned TLS rotation listener and connects from the enrolled endpoint. It stops its local publisher before proof and retires only the old host credential after a durable receipt. Tests cover cached-anchor recovery and generation-scoped cancellation.
+- `src/endpoint_rotation_wire.rs` validates rotation descriptors, transcripts, dual signatures and receipts. It binds the transport to the enrolled host pins.
+- `src/endpoint_rotation_key_state.rs` remembers a committed enrollment's public host pins under the active signing key's installation scope. A new enrollment cannot replace a pending rotation anchor. After restart, rotation can use the stored host identity without restoring collection permission.
+- `src/endpoint_monitoring_identity.rs` binds new counter and flow connections to the saved or live enrollment and the matching active key. It rejects pending rotation and fences the worker against a changed pairing session.
+- `src/endpoint_pairing_peer_key.rs` scopes signing keys to the installation and signs one rotation transcript with the current and staged Keychain keys. It checks the live scope before each Keychain mutation after a committed receipt. A write already admitted can finish after retirement and stay recoverable by receipt.
+- `src/endpoint_pairing_peer_key_tests.rs` uses fake storage to cover proof interoperability, rotation transcript validation, retirement and corrupted or replaced keys. Interrupted anchor updates and key writes preserve the exact replacement for receipt retry.
+- `src/endpoint_counter_wire.rs` encodes one signed aggregate counter frame on the frozen v1 transcript shared with the Python verifier.
+- `src/endpoint_counter_deferred_wire.rs` validates v2 evidence acknowledgments, exact signed-frame selectors and mutually exclusive D receipt states.
+- `src/desktop_endpoint_telemetry.rs` exposes connection commands and credential-scoped status and stop for each approved source. The native file picker transfers the scoped listener and TLS pins. Counter backpressure goes to the bounded reconnect path.
+- `src/desktop_endpoint_workers.rs` runs independently approved counter and flow workers for up to four host peers and for one local publisher. Concurrent sources for a device share the exact enrollment, generation, approved interface and pinned listener IP. Stops drain only the requested worker. Revocation, rotation and workspace retirement drain their affected workers.
+- `src/endpoint_telemetry.rs` uses pinned TLS, the enrolled key and the native broker. It fences collection after descriptor expiry, uses monotonic sampling and resets its baseline across a missed deadline. It permits one in-flight report and retries its exact bytes after a lost acknowledgment. Host reconnect progress requires a forward durable counter receipt. Its source state distinguishes consent expiry from interruption.
+- `src/endpoint_telemetry_deferred.rs` binds descriptor v6 to the exact deferred evidence acknowledgment and reconciles one pending frame with a fresh challenge in the same grant.
+- `src/endpoint_telemetry_deferred_tests.rs` exercises isolated v2 wire transport, rejection of the v1 counter ALPN, exact historical recovery and capture while D remains pending.
+- `src/endpoint_renewal_transport.rs` carries exact signed renewal attempts across reconnect. Native consent sets an absolute deadline and separate sources keep separate lease scopes.
+- `src/endpoint_telemetry_io.rs` applies TLS I/O deadlines and an optional absolute cap during counter or flow reconnect. It keeps the legacy frame ceiling and classifies fixture errors without logging frame data.
+- `src/endpoint_telemetry_wire.rs` encodes the versioned counter transport, fixed permission proof, and optional signed clock observation. It leaves the signed v1 counter payload intact.
+- `src/endpoint_telemetry_session.rs` validates versioned native descriptors, enrollment scope and pins. Renewable descriptors bind a native approval ID, an individual lease duration and a separate absolute deadline. Counter and flow workers derive a monotonic deadline from the approved remaining lifetime. The counter session owns sampling and preserves one reconnect budget until a durable forward receipt.
+- `src/endpoint_monitoring_renewal.rs` validates the broker offer against the approved descriptor, source interface, addresses, generations and previous lease. It signs the same transcript as the Python broker and admits only the exact receipt before the anchored deadline.
+- `src/desktop_endpoint_flow.rs` arms one flow-only host grant after native review. The endpoint separately approves capture and workspace retention for the reviewed interface.
+- `src/danie_fleet.rs` validates a capped per-peer coverage snapshot and reconciles its aggregate counts. It adds local host phases only for exact live registry credentials in the current generation.
+- `src/danie_peer_flow.rs` validates fixed, bounded history and cutoff graph reads for the primary macOS workspace. It preserves recorded credential, authorization and direction.
+- `src/danie_twin.rs` validates scoped Twin snapshots. It matches observed edges to cutoff-visible flow evidence and inferred paths to one selected source and exact directed connections in the verified checkpoint.
+- `src/danie_counter_history.rs` validates one peer's bounded retained counter page and preserves lossless decimal receipts under the selected writer and engine.
+- `src/endpoint_flow.rs` verifies the pinned flow transport and holds one signed window until an exact durable receipt arrives. New flow descriptors negotiate bounded clock samples before and after capture. The original reconnect deadline caps reauthentication and collection.
+- `src/endpoint_flow_reconnect.rs` applies that monotonic deadline to resumed TLS, broker interactions and receipts. The first exact receipt that advances the sequence clears the cap. Synthetic TLS fixtures cover buffered controls at expiry.
+- `src/endpoint_flow_capture.rs` uses scoped macOS libpcap, a tighter clock discontinuity check, and Keychain signatures for remote flow.
+- `src/endpoint_flow_wire.rs` binds separate flow permission, reports and clock proofs to the credential, flow grant, source session and writer generation.
+- `src/endpoint_flow_tests.rs` checks legacy framing and exact retry. Its packaged fixture runs synthetic flow capture beside measured Darwin loopback counters, verifies clock-provenance reads, and retires flow independently.
+- `src/endpoint_packaged_counter_tests.rs` runs authenticated measured counters against a frozen sidecar. A separate observer approves exact committed reference batches and verifies prospective shadow state without delaying report receipts. The combined fixture refreshes approved references after warm-up so a new collection session can score without borrowing old-session evidence.
+- `src/endpoint_packaged_renewal_tests.rs` verifies measured loopback counter renewal, exact signed proof retry after a lost acknowledgment, and rejection of stale leases against the current frozen sidecar.
+- `src/endpoint_packaged_flow_renewal_tests.rs` verifies the corresponding flow renewal using synthetic flow metadata, pinned TLS and a disposable workspace at the current revision.
+- `src/endpoint_telemetry_tests.rs` runs pinned TLS across two processes and measures controlled Darwin loopback traffic. The normal test checks both P-256 signatures against a broker fixture. The opt-in packaged test checks the evidence ID, exact retry and retirement through the production sidecar in a disposable workspace. Deterministic reconnect fixtures cover reauthentication, exact duplicate receipts and forward durable progress.
+- `src/endpoint_counter_wire_tests.rs` compares signed frame transcripts with Python fixtures and covers malformed native inputs.
+- `src/endpoint_pairing_listener.rs` gives one current native scope a listener and revocable socket lease.
+- `src/endpoint_pairing_listener_tests.rs` covers stale scope, invalid addresses, lease exclusivity and shutdown.
+- `src/endpoint_pairing_tls_client.rs` authenticates the exact invitation root, IP SAN and leaf SPKI before releasing a TLS 1.3 stream.
+- `src/endpoint_pairing_tls_client_tests.rs` exercises trust, ALPN, pin and handshake deadline checks on disposable loopback sockets.
+- `src/endpoint_pairing_tls_server.rs` configures one validated TLS 1.3 identity for either the enrollment or counter ALPN and exposes its leaf pin.
+- `src/endpoint_pairing_tls_server_tests.rs` covers handshake selection, identity mismatch and timeout closure.
+- `src/endpoint_pairing_connection.rs` keeps the listener revocation lease alive through TLS and enforces socket deadlines. It checks the enrollment transcript and requires the confirmed host generation on QR joins before client signing.
+- `src/endpoint_pairing_connection_tests.rs` composes the listener, pinned TLS, invitation and proof through the typed commit boundary on disposable loopback.
+- `src/endpoint_peer_client.rs` validates bounded peer lists and exact broker receipts. Revocation carries the selected endpoint and fingerprint through the authenticated private write and checks both in the committed receipt.
+- `src/live_flow_delivery.rs` encodes the bounded metadata window shared by local history and the signed peer path. Local receipts name the exact session and sequence.
+- `src/live_flow_outbox.rs` holds up to four prepared windows for one storage approval. It retains the first batch until commit confirmation and stops intake on overflow.
+- `src/live_flow_outbox_tests.rs` covers FIFO order, uncertain acknowledgments, overflow, scope replacement and retirement.
+- `src/live_flow_source.rs` defines a non-promiscuous macOS source with a kernel filter and bounded metadata reads. Native consent and lifecycle wiring own capture activation.
+- `src/live_flow_source_tests.rs` verifies source scope, coverage, and the filter through synthetic frames and the offline libpcap compiler.
+- `src/live_flow_window.rs` aggregates bounded native metadata for one authorized interface and session.
+- `src/live_flow_session.rs` polls the scoped source and publishes the latest five-second window. A separately approved outbox prepares previous windows and retries until commit. Worker exit discards pending work and retires the approval.
+- `src/live_flow_session_tests.rs` exercises window boundaries, bounded drains, evidence loss, acknowledged delivery and retirement without capture access.
+- `src/native_confirmation.rs` receives raw macOS sheet results, defaults to Cancel, and accepts only the explicitly selected approval button.
+- `src/monitor_consent.rs` presents separate native approvals for counter sampling, a one-time neighbor cache read and local snapshot storage.
+- `src/monitor_neighbors.rs` parses bounded Darwin IPv4 neighbor-cache snapshots for a scoped interface.
+- `src/monitor_neighbors_tests.rs` exercises interface filtering, empty coverage, malformed snapshots and limits.
+- `src/monitor_source.rs` reads passive Darwin interface counters for the selected scope.
+- `src/monitor_state.rs` owns session totals and rejects old consent and worker epochs.
+- `src/monitor_worker.rs` runs and joins the periodic sampling and telemetry delivery workers.
+- `src/native_files.rs` converts native picker selections to bounded readers and one-use destinations. It validates imported pairing and monitoring session files, and publishes mode-0600 invitations without replacement.
+- `src/ollama_catalog.rs` projects a bounded installed-model inventory with unverified locality and fit. It checks exact identity against a fresh inventory.
+- `src/ollama_daemon.rs` supervises the consented macOS Ollama process group under Seatbelt. Darwin socket evidence binds each provider connection to the owned listener.
+- `src/ollama_endpoint.rs` admits only exact numeric loopback and maps fixed Ollama operations to methods and paths.
+- `src/ollama_http.rs` reads bounded metadata and incremental NDJSON over directly authorized loopback sockets.
+- `src/ollama_probe.rs` sequences explicit version and catalog reads under one byte budget after containment checks.
+- `src/ollama_stream.rs` parses bounded chat frames with exact model binding and releases content after a valid stop frame.
+- `src/paired_capture.rs` validates shared scope and installer identities for capture and activation tickets. Capture binds one expiring native confirmation to the ready generation, canonical launch root, workspace principal, verified prior installer and schema, and both pack roles. It rechecks evidence before Keychain access and under supervisor ownership before sending the stopped spool to the capture helper. A lost publication receipt triggers reverification of the same set UUID.
+- `src/paired_replay_consent.rs` reads bounded authenticated V2 set claims under maintenance ownership. Final consent binds the set, principal, installer, schema, DMG CDHash, target, pack roles, sealed digest and generation. A second inspection must match before replay starts under the quit fence within 30 seconds. A successful helper exit and one bounded ticket matching the approved identity confirm replay.
+- `src/rollback_capture_action.rs` selects release media and the rollback set through native dialogs. Replay verifies the DMG and running app before asking to pause monitoring. The supervisor excludes other native file actions through receipt verification and separate next-launch consent. Approval stages the pending selection under the quit fence. An uncertain replay identifies the set for retry.
+- `src/rollback_evidence.rs` reads the leased source principal for replay. Capture separately requests the current schema and signed pack roles. The broker binds the read to the ready generation.
+- `src/rollback_installer.rs` stages the embedded release root in a private directory outside selected media, sends the bounded L20 request to the tracked helper, and checks the exact receipt before capture. Replay requests the V2 receipt and binds the selected DMG fingerprint to its arm64 CodeDirectory hash.
+- `src/rollback_running_bundle.rs` verifies the live process and its signed app against the selected Developer ID team, bundle identifier and app version, and requires an enabled Gatekeeper execute assessment. The arm64 static app and live process must each satisfy the CodeDirectory hash obtained from the approved DMG.
+- `src/rollback_trust.rs` validates the entire signed executable's embedded policy before listing or selecting any release. It supplies the native capture caller with the exact L20 approval, raw release root, and prior-bundle L16 roots.
+- `src/runtime_status.rs` publishes engine phase and generation through typed IPC and closes renderer admission only for the active generation on capture.
+- `src/single_instance.rs` locks the canonical application data root and accepts fixed window activation messages. When the data path exceeds Darwin's socket limit, only the activation socket moves to a root-scoped directory inside the private per-user temporary directory.
+- `src/sidecar_supervisor.rs` starts and reaps the parent-bound engine. Paired startup sends the authentication prefix before the ordinary broker bootstrap. The macOS capture path reports reap failure to the supervisor. It limits concurrent reads, tracks admitted exchanges per generation, and wakes drain waiters when the retired generation's last exchange ends. A drain timeout leaves admission closed. Native telemetry transport stays available for final delivery. Its Windows adapter shares the x64 gate with `src/windows/mod.rs`.
+- `src/sidecar_supervisor_counter_fence_tests.rs` measures how a parked private counter response delays another peer, typed status command dispatch and exclusive capture retirement. It uses authenticated private loopback and a Tauri mock webview for the typed command.
+- [`src/windows/`](src/windows/AGENTS.md) groups the Windows x64 adapters for single-instance activation and sidecar process lifetime.
+- `src/sidecar_protocol.rs` validates startup against the launch mode. Primary requires schema 22, ordinary recovery accepts 4–22, and paired recovery requires the exact authorized readable revision. It sends bounded authenticated requests for workspace, classic and deferred telemetry, intelligence, native pause audit and package attestation operations.
+- `src/telemetry_delivery.rs` encodes scoped sequences and validates ACK ranges before spool removal.
+- `src/telemetry_journal.rs` admits durable observations and drains the spool before recovering an interrupted session.
+- `src/telemetry_spool.rs` publishes bounded private files per installation and workspace, isolates recovered backlog from primary backlog, and retires acknowledged records. Its read-only capture supplies exact ordered bytes and distinguishes an absent spool from a present empty spool under capture ownership.
+- `src/workspace_inspection.rs` reads committed history, projects typed diagnostics, and previews data before a native export.
+- [`danie-pairing/`](danie-pairing/AGENTS.md) is the `danie-qr-v1` codec linked by the desktop package. It does not enroll a peer. The desktop invitation path remains `src/endpoint_invitation_bundle.rs`. The native QR sheet and PNG decoder exchange invitation bytes without sending them through renderer IPC.
+- [`danie-flow/`](danie-flow/AGENTS.md) is the `danie-flow-v1` metadata codec linked by the desktop package. It does not open a BPF device. Live capture remains `src/live_flow_source.rs`.
+- [`danie-counter/`](danie-counter/AGENTS.md) is the v1 counter field encoder linked by the desktop package. It does not sign. Signing remains `src/endpoint_counter_wire.rs`.
+- `src/danie_codecs.rs` records that linking those crates does not grant packet capture.
+- `src/danie_notify.rs` requests macOS notification permission and submits fixed advisory text under a generation-bound claim. It reconciles OS status by notification identifier and consumes the exact, unexpired native click after the current workspace lookup.
+
+## macOS rollback trust policy
+
+Release engineering supplies independently approved records in an external file through `DRISHTI_ROLLBACK_TRUST_FILE` at Cargo build time. An unset variable embeds an empty policy. The app validates the embedded UTF-8 JSON before native selection. The file is at most 64 KiB and contains exactly `version` (integer `1`) and `releases` (0–16 records).
+
+- Each release requires `release_id`, `version`, `workspace_schema`, `bundle_identifier`, `team_id`, `release_root`, and `intel_roots`. The optional boolean `supports_paired_manifest_v2` records qualified format support for that exact release. Omission or false selects capture protocol 2 (manifest V1). True selects protocol 3 (manifest V2). Release IDs are unique and matched byte for byte. The workspace schema is a JSON integer from 1 through `u32::MAX` to fit the native installer receipt.
+- Each release ID, release version and L16 key ID is 1–128 ASCII bytes. Start with an alphanumeric byte. Subsequent bytes are alphanumeric or one of `._+-`. The bundle identifier is at most 255 ASCII bytes with at least two dot-separated alphanumeric or hyphen components. The Team ID is exactly ten uppercase ASCII letters or digits.
+- Each `intel_roots` array has 0–16 records containing exactly `key_id` and `public_key`. Key IDs are unique within a release. Each `public_key` and `release_root` encodes a raw 32-byte Ed25519 public key as 64 lowercase hexadecimal characters.
+
+The tray action is disabled when the embedded policy is invalid or has no approved releases. The native folder picker supplies only the release media directory. Native capture selects immutable policy data with `rollback_trust::approved_release(release_id)`. The installer verifier stages `release_root()` outside the selected release directory and removes the private stage after the helper finishes. Capture sends `intel_roots()` to the leased V2 pack verifier. Lost-receipt verification reuses the V1 identity header and original UUID. Replay checks the running app against the approved DMG CodeDirectory hash. Recovery-target startup and packaged qualification remain separate.
+
+[PROTOCOL]: Update this header on change, then check AGENTS.md

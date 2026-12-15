@@ -1,0 +1,30 @@
+# Platform adapters and deployment limits
+
+Start with native Apple Silicon desktop as both host and endpoint, building on existing Tauri/Rust BPF and pairing. Device enrollment can succeed without capture permission; show paired/not monitoring. Implement signed counters first; richer flows are separately approved. Keep capture metadata only, visible control, and actual platform permission handling. A user must install/enable the legitimate collector or authorize an observed gateway path; QR/code is authentication/onboarding, not surveillance access.
+
+| Target | Plan and qualification |
+|---|---|
+| macOS Apple Silicon | Reuse existing Darwin counters and BPF/libpcap filtered source. Native capture test requires narrowly provisioned BPF access on an owned interface, actual dialogs, two controlled Macs, exact candidate hash. Do not change global `/dev/bpf*` permissions or run whole app as root. If privileged helper/system extension is necessary, separately design least privilege, signed identity and approval; existing grant does not imply entitlement. |
+| Windows x64 | Existing tester only limited reads; complete V8 native installer and permission/lifecycle evidence first. Evaluate least-privileged counters/OS APIs before WFP or approved capture driver. WFP is a platform capability, not automatic app support; driver/SDK/signing/rights and permissions require target testing. Do not auto install drivers or ship unapproved dependencies. |
+| Linux | Investigate interface counters and libpcap/eBPF with least privilege and explicit capability selection; existing product has no qualified Linux installer. No setuid/full-root daemon by default. Validate kernel compatibility, capabilities, permission denial, lifecycle and package rights. |
+| Android | Optional companion application, native secure key store, QR scan and explicit `VpnService.prepare()` where applicable. Android VPN is a networking service, not a free passive sniffer: if selected, implement tested packet forwarding through a permitted local/user-controlled tunnel/gateway with no developer relay, preserve normal connectivity and handle VPN conflicts, user permission revocation, foreground-service/OS limits, battery and IPv6. Do not automatically displace another VPN or claim monitoring when denied. Prefer safe counter-level alternatives if suitable. Validate actual device and store policy before support. |
+| iOS | Investigate approved Network Extension deployment and entitlements, device supervision/management and extension restrictions for the specific use case. A packet tunnel is for VPN tunneling, not blanket access; content filters may restrict export. Do not assume entitlement, unrestricted background capture or general packet access. Implement pairing/visible capabilities only where permitted; unsupported capture remains unavailable. |
+| IoT / no companion | Optional user-controlled authorized gateway with actual traffic visibility, consented segment scope and time-bounded identity mapping (e.g., verified lease/association), not arbitrary network sniffing. NAT, switching, randomized addresses and VPNs limit attribution. If insufficient identity or visibility, show unresolved observations. |
+
+## Connectivity model
+
+Host is the user-operated local application and runs intelligence and notifications while reachable. No developer-hosted relay, remote tunnel infrastructure, mandatory cloud or public listener. Off-LAN devices cannot continuously send to unreachable host. Options after primary qualification: bounded explicitly approved on-device buffering with gap reporting, or an evaluated on-device detector with local notifications; no automatic remote forwarding. Persistent background collection across reboot/sleep requires separately qualified OS lifecycle, explicit opt-in, visible status and revoke; launch-scoped grants are the default and must not be expanded silently. On host/device sleep, OS permission loss, network/interface change, app/engine restart, stop or reauthorize according to scope. Source not available is not a safe device.
+
+## Native qualification dependencies (known)
+
+- Isolated clean Apple Silicon installation, provisioned authorized BPF, two authorized Macs on controlled LAN, actual Keychain and native notification permission, authorized lab traffic and OS-enforced external egress denial.
+- Native Windows x64 hardware/toolchain and candidate. Mobile devices, app signing, entitlements, approved distribution policies and necessary dependency rights. Gateway visibility and consent.
+- Approved independently labeled evaluation datasets for predictive promotion. Separate signed macOS recovery candidates, Developer ID/notarization and redistribution approvals for distribution. No public release until all applicable candidate-specific gates pass.
+
+## Official API references
+
+- [Android VpnService API](https://developer.android.com/reference/android/net/VpnService) and [Android VPN guide](https://developer.android.com/develop/connectivity/vpn).
+- [Apple TN3134 Network Extension provider deployment](https://developer.apple.com/documentation/technotes/tn3134-network-extension-provider-deployment), [Network Extensions entitlement](https://developer.apple.com/documentation/BundleResources/Entitlements/com.apple.developer.networking.networkextension), [packet tunnel providers](https://developer.apple.com/documentation/networkextension/packet-tunnel-provider), [content filter providers](https://developer.apple.com/documentation/NetworkExtension/content-filter-providers).
+- [Microsoft Windows Filtering Platform](https://learn.microsoft.com/en-us/windows/win32/fwp/about-windows-filtering-platform), [callout drivers](https://learn.microsoft.com/en-us/windows-hardware/drivers/network/introduction-to-windows-filtering-platform-callout-drivers).
+
+Verify exact OS/SDK versions and policies when implementing; API availability is not permission or successful native qualification. Record capability matrix and evidence in the canonical V8 parity/status docs, not a new marketing promise.

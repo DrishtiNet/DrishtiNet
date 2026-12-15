@@ -1,0 +1,175 @@
+{
+  "name": "DrishtiNet remaining workstream prompts after PR 9",
+  "review_date": "2026-12-02",
+  "repo": "https://github.com/soumyachk101/DrishtiNet",
+  "reviewed_commit": "93f78b231b1fd9f4eec4e1c89113da6e23dc9b06",
+  "reviewed_pr": 9,
+  "schema_at_review": 14,
+  "canonical_tracker": "docs/IMPLEMENTATION_STATUS.md",
+  "note": "External task-prompt index only; original manifests govern. This index is not a status tracker. Suggested PR numbers are illustrative.",
+  "prompt_count": 18,
+  "workstreams": [
+    {
+      "order": 1,
+      "file": "01_CAUSAL_EVIDENCE_FOUNDATION.md",
+      "title": "Causal temporal evidence and reference approval foundation",
+      "priority": "P0",
+      "prerequisites": "Verified PR #9 or newer; no other new workstream",
+      "requirements": "DN-G03, DN-D01–D04, DN-E02, DN-R01; V8 ML01–ML06 as applicable",
+      "proposed_pr": "PR #10 — Causal temporal evidence foundation"
+    },
+    {
+      "order": 2,
+      "file": "02_PREDICTIVE_RESIDUAL_RUNTIME.md",
+      "title": "Runtime P-profile and prospective forecast lifecycle",
+      "priority": "P0",
+      "prerequisites": "01 causal evidence foundation",
+      "requirements": "DN-G03, DN-E04–E05, DN-D03; V8 ML01–ML06, E01–E05 as applicable",
+      "proposed_pr": "PR #11 — Prospective P-profile shadow runtime"
+    },
+    {
+      "order": 3,
+      "file": "03_DPG_FUSION.md",
+      "title": "Time-aligned D/P/G fusion and shadow decision profiles",
+      "priority": "P0",
+      "prerequisites": "01 and 02; existing PR #9 G shadow path",
+      "requirements": "DN-G01–G04, DN-A02, DN-E03; V8 ML01–ML06, E01–E05",
+      "proposed_pr": "PR #12 — Evidence-constrained D/P/G shadow fusion"
+    },
+    {
+      "order": 4,
+      "file": "04_GOVERNED_ADAPTATION_RSI.md",
+      "title": "Governed candidate training, evaluation, activation and rollback",
+      "priority": "P1",
+      "prerequisites": "01; 02/03 needed only for candidates using those profiles",
+      "requirements": "DN-R01–R05, DN-E05, DN-U02, DN-Q02; V8 E01–E05",
+      "proposed_pr": "PR #13 — Governed adaptation lifecycle"
+    },
+    {
+      "order": 5,
+      "file": "05_AUTHORIZED_MONITORING_RENEWAL.md",
+      "title": "Continuous consented monitoring and session renewal",
+      "priority": "P0",
+      "prerequisites": "PR #9 baseline; independent of 01–04",
+      "requirements": "DN-A01, DN-C01–C05, DN-F01–F05, DN-U03, DN-D03–D04; V8 M01–M06, F01–F05",
+      "proposed_pr": "PR #14 — Consent-bound monitoring renewal"
+    },
+    {
+      "order": 6,
+      "file": "06_SECURE_CODE_ONLY_DISCOVERY.md",
+      "title": "Secure manual-code discovery and onboarding completion",
+      "priority": "P0",
+      "prerequisites": "PR #9 baseline; coordinate with 05 only if native contracts overlap",
+      "requirements": "DN-P01–P05, DN-U01, DN-C01; V8 P01–P05",
+      "proposed_pr": "PR #15 — Secure code-only onboarding"
+    },
+    {
+      "order": 7,
+      "file": "07_FLEET_ANALYST_AND_DEVICE_UX.md",
+      "title": "Device/fleet and analyst functional parity audit",
+      "priority": "P1",
+      "prerequisites": "01–06 where their controls are exposed; independent stored-read work can start earlier",
+      "requirements": "DN-F04, DN-A03–A05, DN-U01–U03, DN-D04; V8 D01–D05, F01–F05, A01–A06, U01–U06",
+      "proposed_pr": "PR #16 — Device and analyst integration"
+    },
+    {
+      "order": 8,
+      "file": "08_CYBER_DIGITAL_TWIN.md",
+      "title": "Production evidence-grounded Cyber Digital Twin",
+      "priority": "P1",
+      "prerequisites": "Authenticated flow graph in PR #9; 03 for richer shadow intelligence only",
+      "requirements": "DN-G01, DN-G05, DN-D04; V8 T01–T06, A01–A06",
+      "proposed_pr": "PR #17 — Production Twin evidence integration"
+    },
+    {
+      "order": 9,
+      "file": "09_SECURITY_COPILOT_AND_PROVIDERS.md",
+      "title": "Optional workspace-evidence Copilot and provider qualification",
+      "priority": "P1",
+      "prerequisites": "PR #9 baseline; 08 for Twin-specific explanations",
+      "requirements": "DN-B03, DN-D04, DN-A05; V8 AI01–AI06, C01–C05",
+      "proposed_pr": "PR #18 — Scoped optional Security Copilot"
+    },
+    {
+      "order": 10,
+      "file": "10_SAFE_DEFENSIVE_REVIEW.md",
+      "title": "Safe defensive remediation and human review completion",
+      "priority": "P1",
+      "prerequisites": "08; 09 optional advisory context",
+      "requirements": "V8 RM01–RM06; DN-A03, DN-A05, DN-G05",
+      "proposed_pr": "PR #19 — Evidence-bound defensive review"
+    },
+    {
+      "order": 11,
+      "file": "11_SCIENTIFIC_EVALUATION.md",
+      "title": "Independent scientific evaluation and calibration",
+      "priority": "P1",
+      "prerequisites": "01–04 for full D/P/G/adaptation comparisons; protocol/data audit can start immediately",
+      "requirements": "DN-Q01–Q02, DN-E04, DN-G03–G04, DN-R03; V8 E01–E05, ML01–ML06",
+      "proposed_pr": "PR #20 — Reproducible comparative research evaluation"
+    },
+    {
+      "order": 12,
+      "file": "12_PERFORMANCE_AND_STRESS.md",
+      "title": "System performance and bounded-resource qualification",
+      "priority": "P1",
+      "prerequisites": "Integrated runtime; repeat after major changes",
+      "requirements": "DN-Q03, DN-D03–D04; V8 Q01–Q07, ML06 as applicable",
+      "proposed_pr": "PR #21 — Performance and stress qualification"
+    },
+    {
+      "order": 13,
+      "file": "13_SECURITY_FAILURE_AUDIT.md",
+      "title": "Independent security, privacy and failure regression audit",
+      "priority": "P0",
+      "prerequisites": "Run after each sensitive change; full pass after 01–10",
+      "requirements": "DN-B03, DN-D02–D04, DN-Q04, DN-P04, DN-R04; V8 B01–B05, R01–R05, Q01–Q07",
+      "proposed_pr": "PR #22 — Security and failure hardening"
+    },
+    {
+      "order": 14,
+      "file": "14_PLATFORM_PARITY.md",
+      "title": "Windows, Linux and mobile/gateway capability qualification",
+      "priority": "P2",
+      "prerequisites": "Primary macOS stable; 13 before enabling new privileged capabilities",
+      "requirements": "DN-U04–U05, DN-B03; V8 W01–W06",
+      "proposed_pr": "PR #23 — Platform-specific qualification and parity"
+    },
+    {
+      "order": 15,
+      "file": "15_PHYSICAL_TWO_MAC_QUALIFICATION.md",
+      "title": "Installed two-Mac, real BPF and OS notification qualification",
+      "priority": "P0 / external",
+      "prerequisites": "Begin once installable candidate exists; repeat on final candidate after 05/06/07/13",
+      "requirements": "DN-C05, DN-F05, DN-A06, DN-P02–P05, DN-Q05; V8 P01–P05, M01–M06, Q01–Q07",
+      "proposed_pr": "Qualification lane — physical two-device evidence"
+    },
+    {
+      "order": 16,
+      "file": "16_RELEASE_PACKAGING_AND_DISTRIBUTION.md",
+      "title": "Distribution, SBOM, signing and commercial readiness",
+      "priority": "P0 for release",
+      "prerequisites": "12, 13, 15 and applicable 14; independent packaging work can start earlier",
+      "requirements": "DN-Q05–Q06, DN-Z02; V8 R01–R05, Q01–Q07, Z01–Z05",
+      "proposed_pr": "PR #24 — Candidate distribution readiness"
+    },
+    {
+      "order": 17,
+      "file": "17_RESEARCH_PAPER_AND_INVENTION_DISCLOSURE.md",
+      "title": "Research manuscript and invention-disclosure preparation",
+      "priority": "P1 / parallel documentation",
+      "prerequisites": "01–04 for final method; 11 for empirical claims; can draft methods earlier",
+      "requirements": "DN-Q06; V8 E01–E05, Q01–Q07 as relevant",
+      "proposed_pr": "Documentation lane — research and invention disclosure"
+    },
+    {
+      "order": 18,
+      "file": "18_FINAL_COMPLETION_GATE.md",
+      "title": "Final dependency-closed acceptance and continuation audit",
+      "priority": "P0",
+      "prerequisites": "All applicable workstreams; external blockers remain explicit",
+      "requirements": "DN-Z01–Z03, DN-Q05–Q06, DN-B01–B03; V8 Z01–Z05",
+      "proposed_pr": "Final acceptance — independently verified candidate"
+    }
+  ]
+}

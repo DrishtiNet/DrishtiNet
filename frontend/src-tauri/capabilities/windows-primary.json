@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "windows-primary",
+  "description": "Allows the Windows tester's fixed primary workspace reads from the local main window.",
+  "local": true,
+  "windows": ["main"],
+  "platforms": ["windows"],
+  "permissions": [
+    "allow-runtime-status",
+    "allow-desktop-inventory",
+    "allow-desktop-graph",
+    "allow-desktop-workspace-diagnostics"
+  ]
+}

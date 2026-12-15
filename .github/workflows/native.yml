@@ -1,0 +1,381 @@
+# [INPUT]: Uses locked desktop sources, a fresh Windows npm cache, the native installer builders and release inventory tools.
+# [OUTPUT]: Uploads candidate-bound build-host receipts with short retention.
+# [POS]: Exercises Apple Silicon internal packaging and the unsigned Windows x64 tester build.
+# [PROTOCOL]: Update this header on change, then check AGENTS.md
+name: Native installer verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      authorize_internal_ad_hoc_signing:
+        description: Authorize ad hoc signing for the internal Apple Silicon build
+        type: boolean
+        default: false
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/native.yml'
+      - 'backend/**'
+      - 'frontend/**'
+      - 'packaging/engine/**'
+      - 'scripts/installer/**'
+      - 'scripts/sidecar/**'
+      - 'scripts/qualification/**'
+      - 'scripts/release/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/native.yml'
+      - 'backend/**'
+      - 'frontend/**'
+      - 'packaging/engine/**'
+      - 'scripts/installer/**'
+      - 'scripts/sidecar/**'
+      - 'scripts/qualification/**'
+      - 'scripts/release/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-installer-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+env:
+  NODE_VERSION: '22.22.3'
+  PYTHON_VERSION: '3.12.13'
+  UV_VERSION: '0.11.26'
+  RUSTUP_TOOLCHAIN: '1.95.0'
+  TAURI_CLI_VERSION: '2.12.0'
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  macos:
+    name: Apple Silicon internal DMG
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.authorize_internal_ad_hoc_signing }}
+    runs-on: macos-15
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          architecture: arm64
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          checksum: '8f7fbf1708399b921857bce71e1d60f0d3ccf52a30caebc1c1a2f175dce13ab6'
+          enable-cache: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+          key: native-cargo-${{ runner.os }}-${{ runner.arch }}-${{ env.RUSTUP_TOOLCHAIN }}-${{ hashFiles('frontend/src-tauri/Cargo.lock') }}
+      - name: Prepare native build directories and Xcode SDK
+        run: |
+          test "$(uname -m)" = arm64
+          xcrun --sdk macosx --show-sdk-path
+          work=$(mktemp -d "$RUNNER_TEMP/drishtinet-native.XXXXXXXX")
+          mkdir "$work/tools" "$work/receipts"
+          work=$(cd "$work" && pwd -P)
+          {
+            echo "NATIVE_WORK=$work"
+            echo "BUILDER_PYTHON=$work/venv/bin/python"
+            echo "CARGO_TARGET_DIR=$work/rust-tests"
+          } >> "$GITHUB_ENV"
+          echo "$work/tools" >> "$GITHUB_PATH"
+      - name: Provision native CPython
+        run: |
+          uv python install "$PYTHON_VERSION"
+          uv venv --managed-python --python "$PYTHON_VERSION" "$NATIVE_WORK/venv"
+      - name: Run macOS artifact and SBOM verifier fixtures
+        run: |
+          "$BUILDER_PYTHON" -B -m unittest \
+            backend/tests/test_internal_candidate_verifier.py \
+            backend/tests/test_l20_frozen_python_inventory.py \
+            backend/tests/test_l20_sbom_reconciliation.py
+      - name: Install pinned Python freeze dependencies
+        run: |
+          uv pip install --python "$BUILDER_PYTHON" -r packaging/engine/requirements-build.txt
+      - name: Install stable Apple Silicon Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target aarch64-apple-darwin
+      - name: Fetch locked Apple Silicon dependencies and verify the npm cache
+        run: |
+          cargo fetch --locked --target aarch64-apple-darwin --manifest-path frontend/src-tauri/Cargo.toml
+          npm --prefix frontend ci --include=dev --ignore-scripts --no-audit --no-fund
+          node scripts/installer/npm-lock-cache.mjs verify frontend/package-lock.json "$(npm config get cache)"
+      - name: Install verified Apple Silicon Tauri CLI
+        run: |
+          archive="$NATIVE_WORK/cargo-tauri.zip"
+          url="https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v$TAURI_CLI_VERSION"
+          curl --fail --silent --show-error --location --output "$archive" "$url/cargo-tauri-aarch64-apple-darwin.zip"
+          echo "c0d45bb76b9501ee8871a1712bc8e45d0b6a97d0695e0de85b4477794f07682a  $archive" | shasum -a 256 --check
+          unzip -q "$archive" -d "$NATIVE_WORK/tools"
+          cargo tauri --version
+      - name: Build internal ad hoc app and DMG
+        env:
+          CARGO_NET_OFFLINE: 'true'
+          npm_config_offline: 'true'
+        run: bash scripts/installer/build-internal.sh "$BUILDER_PYTHON" "$NATIVE_WORK/candidate"
+      - name: Verify checksums and inventory against the mounted DMG
+        id: macos_candidate
+        run: |
+          candidate="$NATIVE_WORK/candidate"
+          receipts="$NATIVE_WORK/receipts"
+          shopt -s nullglob
+          dmgs=("$candidate"/DrishtiNet_*_aarch64.internal-ad-hoc.dmg)
+          test "${#dmgs[@]}" -eq 1
+          dmg=${dmgs[0]}
+          digest=$("$BUILDER_PYTHON" -I -B - "$dmg" <<'PY'
+          from pathlib import Path
+          from runpy import run_path
+          import sys
+
+          dmg = Path(sys.argv[1])
+          verifier = run_path("scripts/qualification/verify-v10-candidate.py")
+          digest, _ = verifier["verify_artifacts"](dmg.with_name("DrishtiNet.app"), dmg)
+          print(digest)
+          PY
+          )
+          hdiutil verify "$dmg"
+          mount="$NATIVE_WORK/mounted"
+          mkdir "$mount"
+          hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mount" "$dmg"
+          trap 'hdiutil detach "$mount"' EXIT
+          "$BUILDER_PYTHON" -I -B scripts/release/inventory_macos_bundle.py \
+            "$mount/DrishtiNet.app" --artifact-sha256 "$digest" > "$receipts/BUNDLE-INVENTORY.json"
+          cmp "$candidate/BUNDLE-INVENTORY.json" "$receipts/BUNDLE-INVENTORY.json"
+          "$BUILDER_PYTHON" -I -B scripts/release/inventory_macos_bundle.py \
+            "$mount" --dmg-root --artifact-sha256 "$digest" > "$receipts/DMG-INVENTORY.json"
+          hdiutil detach "$mount"
+          trap - EXIT
+          cp "$candidate/SHA256.txt" "$receipts/SHA256.txt"
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+      - name: Verify runner-local freezer handoff
+        env:
+          CANDIDATE_SHA256: ${{ steps.macos_candidate.outputs.sha256 }}
+        run: |
+          candidate="$NATIVE_WORK/candidate"
+          engine="$candidate/DrishtiNet.app/Contents/Resources/sidecar/runtime/drishtinet-engine"
+          engine_hash=$(shasum -a 256 < "$engine")
+          cd "$candidate/.builder-evidence"
+          shasum -a 256 --check --status SHA256.txt
+          cmp CANDIDATE.txt <(printf 'installer_sha256=%s\nengine_sha256=%s\n' "$CANDIDATE_SHA256" "${engine_hash%% *}")
+      - name: Inventory archived Python from the verified freeze inputs
+        run: |
+          candidate="$NATIVE_WORK/candidate"
+          evidence="$candidate/.builder-evidence"
+          engine="$candidate/DrishtiNet.app/Contents/Resources/sidecar/runtime/drishtinet-engine"
+          site=$("$BUILDER_PYTHON" -I -B -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+          stdlib=$("$BUILDER_PYTHON" -I -B -c 'import sysconfig; print(sysconfig.get_path("stdlib"))')
+          engine_hash=$(shasum -a 256 < "$engine")
+          pyz_hash=$(shasum -a 256 < "$evidence/PYZ-00.pyz")
+          toc_hash=$(shasum -a 256 < "$evidence/PYZ-00.toc")
+          original_pyz=$(cat "$evidence/PYZ-ORIGIN.txt")
+          "$BUILDER_PYTHON" -I -B scripts/release/inventory_frozen_python.py \
+            --engine "$engine" --builder-pyz "$evidence/PYZ-00.pyz" --build-toc "$evidence/PYZ-00.toc" \
+            --original-builder-pyz "$original_pyz" \
+            --site-packages "$site" --project-root "$(pwd -P)" --stdlib-root "$stdlib" \
+            --engine-sha256 "${engine_hash%% *}" --pyz-sha256 "${pyz_hash%% *}" \
+            --build-toc-sha256 "${toc_hash%% *}" > "$NATIVE_WORK/frozen-python.json"
+      - name: Smoke test the frozen engine from the produced app
+        run: |
+          /usr/bin/sandbox-exec -p '(version 1) (allow default) (deny network*)' \
+            "$NATIVE_WORK/candidate/DrishtiNet.app/Contents/MacOS/drishtinet-sidecar" --model-smoke
+      - name: Run native release Rust tests and IPC contracts
+        working-directory: frontend/src-tauri
+        run: cargo test --offline --locked --release --target aarch64-apple-darwin --features custom-protocol -- --test-threads=1
+      - name: Run packaged transport fixtures with the frozen engine
+        working-directory: frontend/src-tauri
+        run: |
+          export DRISHTINET_TEST_PACKAGED_ENGINE="$NATIVE_WORK/candidate/DrishtiNet.app/Contents/Resources/sidecar/runtime/drishtinet-engine"
+          cargo test --offline --locked --release --target aarch64-apple-darwin --features custom-protocol -- --ignored --test-threads=1
+      - name: Generate candidate-bound incomplete CycloneDX inventory
+        env:
+          CANDIDATE_SHA256: ${{ steps.macos_candidate.outputs.sha256 }}
+        run: |
+          receipts="$NATIVE_WORK/receipts"
+          site=$("$BUILDER_PYTHON" -I -B -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+          frozen_inventory="$NATIVE_WORK/frozen-python.json"
+          frozen_hash=$(shasum -a 256 < "$frozen_inventory")
+          cargo metadata --manifest-path frontend/src-tauri/Cargo.toml --offline --locked --format-version 1 \
+            --filter-platform aarch64-apple-darwin --features custom-protocol > "$NATIVE_WORK/cargo-metadata.json"
+          "$BUILDER_PYTHON" -I -B scripts/release/generate_sbom.py \
+            --artifact-sha256 "$CANDIDATE_SHA256" --python-site-packages "$site" \
+            --cargo-metadata "$NATIVE_WORK/cargo-metadata.json" \
+            --bundle-inventory "$receipts/BUNDLE-INVENTORY.json" \
+            --frozen-python-inventory "$frozen_inventory" --frozen-python-inventory-sha256 "${frozen_hash%% *}" \
+            --installer-inventory "$receipts/DMG-INVENTORY.json" > "$receipts/SBOM.cdx.json"
+          echo "$GITHUB_SHA" > "$receipts/SOURCE-COMMIT.txt"
+      - name: Upload Apple Silicon build-host receipts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: macos-arm64-native-receipts-${{ github.run_attempt }}
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            ${{ env.NATIVE_WORK }}/receipts/SHA256.txt
+            ${{ env.NATIVE_WORK }}/receipts/BUNDLE-INVENTORY.json
+            ${{ env.NATIVE_WORK }}/receipts/DMG-INVENTORY.json
+            ${{ env.NATIVE_WORK }}/receipts/SBOM.cdx.json
+            ${{ env.NATIVE_WORK }}/receipts/SOURCE-COMMIT.txt
+
+  windows:
+    name: Windows x64 unsigned primary-only NSIS
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          architecture: x64
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          checksum: '4e1278ede866be6c0bf32d2f466cc6de7a9fb399ecf20c9ce2d186e52424be47'
+          enable-cache: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+          key: native-cargo-${{ runner.os }}-${{ runner.arch }}-${{ env.RUSTUP_TOOLCHAIN }}-${{ hashFiles('frontend/src-tauri/Cargo.lock') }}
+      - name: Prepare native build directories
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path "$work\tools", "$work\receipts" -Force | Out-Null
+          @(
+            "NATIVE_WORK=$work"
+            "BUILDER_PYTHON=$work\venv\Scripts\python.exe"
+            "CARGO_TARGET_DIR=$work\rust-tests"
+            "NPM_CONFIG_CACHE=$work\npm-cache"
+          ) >> $env:GITHUB_ENV
+          "$work\tools" >> $env:GITHUB_PATH
+      - name: Provision native CPython
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          uv python install $env:PYTHON_VERSION
+          uv venv --managed-python --python $env:PYTHON_VERSION "$env:NATIVE_WORK\venv"
+      - name: Run offline WebView2 handoff verifier fixtures
+        run: '& $env:BUILDER_PYTHON -B -m unittest backend/tests/test_windows_webview2_handoff.py'
+      - name: Install Windows x64 CPU wheel and pinned freeze dependencies
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          uv pip install --python $env:BUILDER_PYTHON --index https://download.pytorch.org/whl/cpu 'torch==2.15.0+cpu'
+          uv pip install --python $env:BUILDER_PYTHON -r packaging/engine/requirements-build.txt
+          & $env:BUILDER_PYTHON -I -B -c 'import torch; assert torch.__version__ == "2.15.0+cpu" and not torch.backends.cuda.is_built()'
+      - name: Acquire locked frontend archives in a fresh Windows cache
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $seed = Join-Path $env:NATIVE_WORK 'npm-seed'
+          New-Item -ItemType Directory -Path $seed, $env:NPM_CONFIG_CACHE | Out-Null
+          Copy-Item -LiteralPath 'frontend/package.json', 'frontend/package-lock.json' -Destination $seed
+          npm.cmd ci --prefix $seed --cache $env:NPM_CONFIG_CACHE --include=dev --include=optional --ignore-scripts --no-audit --no-fund
+      - name: Verify Windows frontend archives and install offline
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if (Test-Path -LiteralPath 'frontend/node_modules') { throw 'Expected a clean frontend checkout.' }
+          node scripts/installer/npm-lock-cache.mjs verify frontend/package-lock.json $env:NPM_CONFIG_CACHE
+          npm.cmd ci --prefix frontend --cache $env:NPM_CONFIG_CACHE --offline --include=dev --include=optional --ignore-scripts --no-audit --no-fund
+      - name: Run Windows primary-only renderer IPC fixture
+        run: npm.cmd --prefix frontend test -- --run src/desktop/DesktopApp.test.tsx -t 'limits the Windows tester'
+      - name: Load the x64 Visual Studio and Windows SDK developer environment
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw 'Visual Studio with MSVC x64 build tools is required.' }
+          & "$vs\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
+          Get-Command cl.exe, link.exe, rc.exe -CommandType Application | Out-Null
+          foreach ($name in 'VSCMD_ARG_TGT_ARCH', 'VCToolsInstallDir', 'WindowsSdkDir', 'WindowsSDKVersion', 'INCLUDE', 'LIB', 'LIBPATH', 'PATH') {
+            "$name=$([Environment]::GetEnvironmentVariable($name))" >> $env:GITHUB_ENV
+          }
+      - name: Install stable Windows x64 Rust
+        run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --target x86_64-pc-windows-msvc
+      - name: Fetch locked Windows x64 Rust dependencies
+        run: cargo fetch --locked --target x86_64-pc-windows-msvc --manifest-path frontend/src-tauri/Cargo.toml
+      - name: Install verified Windows x64 Tauri CLI
+        run: |
+          $archive = Join-Path $env:NATIVE_WORK 'cargo-tauri.zip'
+          $url = "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v$env:TAURI_CLI_VERSION"
+          Invoke-WebRequest "$url/cargo-tauri-x86_64-pc-windows-msvc.zip" -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne '78785c9b574bbe4bbfe6cc3008422df068a0f661931a9fa9d13d08407604b6a9') {
+            throw 'Windows x64 Tauri CLI archive checksum mismatch.'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath "$env:NATIVE_WORK\tools"
+          cargo tauri --version
+      - name: Build unsigned NSIS with frozen-engine smoke and offline WebView2
+        env:
+          CARGO_NET_OFFLINE: 'true'
+          npm_config_offline: 'true'
+        run: |
+          .\scripts\installer\build-internal-windows.ps1 -PythonBuilder $env:BUILDER_PYTHON -OutputDirectory "$env:NATIVE_WORK\candidate"
+      - name: Verify unsigned setup checksum and exact WebView2 builder handoff
+        id: windows_candidate
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $setup = "$env:NATIVE_WORK\candidate\DrishtiNet_0.1.0_x64-setup.exe"
+          if ((Get-AuthenticodeSignature -LiteralPath $setup).Status -ne 'NotSigned') {
+            throw 'Expected the unsigned internal NSIS setup executable.'
+          }
+          $digest = @'
+          import json
+          from pathlib import Path
+          from runpy import run_path
+          import sys
+
+          setup = Path(sys.argv[1])
+          verifier = run_path("scripts/qualification/verify-windows-installer-evidence.py")
+          digest = verifier["installer_digest"](setup)
+          if setup.with_name("SHA256.txt").read_bytes() != f"{digest}  {setup.name}\n".encode("ascii"):
+              raise SystemExit("NSIS setup SHA-256 does not match SHA256.txt.")
+          handoff = setup.with_name("WEBVIEW2-HANDOFF.json")
+          handoff_digest, _, _ = verifier["load_builder_handoff"](handoff)
+          if handoff_digest != digest or json.loads(handoff.read_bytes())["installer"]["size_bytes"] != setup.stat().st_size:
+              raise SystemExit("Offline WebView2 builder handoff does not match the setup executable.")
+          print(digest)
+          '@ | & $env:BUILDER_PYTHON -I -B - $setup
+          "sha256=$digest" >> $env:GITHUB_OUTPUT
+          Copy-Item -LiteralPath "$env:NATIVE_WORK\candidate\SHA256.txt", "$env:NATIVE_WORK\candidate\WEBVIEW2-HANDOFF.json" -Destination "$env:NATIVE_WORK\receipts"
+      - name: Run native release Rust tests and IPC contracts
+        working-directory: frontend/src-tauri
+        run: cargo test --offline --locked --release --target x86_64-pc-windows-msvc --features custom-protocol -- --test-threads=1
+      - name: Generate candidate-bound incomplete CycloneDX inventory
+        env:
+          CANDIDATE_SHA256: ${{ steps.windows_candidate.outputs.sha256 }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $site = & $env:BUILDER_PYTHON -I -B -c 'import sysconfig; print(sysconfig.get_path("purelib"))'
+          $metadata = "$env:NATIVE_WORK\cargo-metadata.json"
+          cargo metadata --manifest-path frontend/src-tauri/Cargo.toml --offline --locked --format-version 1 `
+            --filter-platform x86_64-pc-windows-msvc --features custom-protocol > $metadata
+          & $env:BUILDER_PYTHON -I -B scripts/release/generate_sbom.py `
+            --artifact-sha256 $env:CANDIDATE_SHA256 --python-site-packages $site `
+            --cargo-metadata $metadata > "$env:NATIVE_WORK\receipts\SBOM.cdx.json"
+          $env:GITHUB_SHA > "$env:NATIVE_WORK\receipts\SOURCE-COMMIT.txt"
+      - name: Upload Windows x64 build-host receipts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-x64-native-receipts-${{ github.run_attempt }}
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            ${{ env.NATIVE_WORK }}/receipts/SHA256.txt
+            ${{ env.NATIVE_WORK }}/receipts/WEBVIEW2-HANDOFF.json
+            ${{ env.NATIVE_WORK }}/receipts/SBOM.cdx.json
+            ${{ env.NATIVE_WORK }}/receipts/SOURCE-COMMIT.txt

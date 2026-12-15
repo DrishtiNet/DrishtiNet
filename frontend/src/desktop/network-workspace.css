@@ -1,0 +1,47 @@
+/*
+ * [INPUT]: Uses the shared desktop tokens for local counter, flow and capture views.
+ * [OUTPUT]: Styles compact source summaries and keeps dense record tables within their own scroll regions.
+ * [POS]: Network Monitoring and Capture review own these presentation rules.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+.network-flow-window {
+  container: flow-window / inline-size;
+}
+
+.network-flow-address {
+  min-inline-size: 7rem;
+  max-inline-size: 15rem;
+}
+
+@container flow-window (min-width: 35rem) {
+  .network-flow-address {
+    min-inline-size: 9rem;
+  }
+}
+
+.network-protocol-filter button[aria-pressed="true"] {
+  border-color: rgb(var(--dn-accent-border));
+  background: rgb(var(--dn-accent-wash));
+  color: rgb(var(--dn-ink));
+}
+
+.network-collection-actions,
+.network-capture-limits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  border-block: 1px solid rgb(var(--dn-hairline));
+}
+
+.network-capture-limits {
+  justify-content: flex-start;
+  column-gap: 1.75rem;
+}
+
+.network-capture-limits dd {
+  color: rgb(var(--dn-ink));
+  font-variant-numeric: tabular-nums;
+}

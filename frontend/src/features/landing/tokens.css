@@ -1,0 +1,125 @@
+/*
+ * [INPUT]: consumes Manrope and JetBrains Mono loaded in frontend/index.html
+ * [OUTPUT]: provides .hml Mint-Pearl, Lighter SeaGreen (#45b592/#187a5b/#06281e), neumorphic shadow, and Emil motion tokens
+ * [POS]: design token layer imported by landing.css, landing-premium.css, landing-cinema.css, and ui stylesheets
+ * [PROTOCOL]: Update this header on change, then check GEMINI.md
+ */
+
+/* Drishti Token-Driven UI Foundations: Mint-Pearl & Lighter SeaGreen + Soft Neumorphism */
+:root,
+.hml {
+  /* Surfaces */
+  --color-surface-base: #f2f7f5;        /* Cool Mint-Pearl canvas */
+  --color-surface-raised: #ffffff;      /* Crisp Porcelain extruded card */
+  --color-surface-elevated: #f6faf8;    /* Soft Mint surface & headers */
+  --color-surface-inset: #e8f0ed;       /* Recessed neumorphic well & track */
+  --color-surface-dark: #f6faf8;        /* Compatibility alias mapped to raised mint */
+
+  /* Text and Ink Tokens (WCAG AA >= 4.56:1 on light surfaces) */
+  --color-text-primary: #0f211d;        /* Deep botanical charcoal ink */
+  --color-text-secondary: #2d4640;      /* Secondary slate-mint ink */
+  --color-text-tertiary: #187a5b;       /* SeaGreen text/link/icon accent (5.28:1 on #fff) */
+  --color-text-inverse: #2d4640;        /* Supporting descriptor ink */
+  --color-text-muted: #4b665f;          /* Muted mint-slate ink (5.38:1 on #e8f0ed) */
+  --color-text-light: #06281e;          /* Deep spruce ink on #45b592 filled CTAs (6.22:1 AA+) */
+
+  /* Borders and Dividers */
+  --color-border-subtle: #d8e4df;
+  --color-border-default: rgba(15, 33, 29, 0.10);
+  --color-border-hover: rgba(15, 33, 29, 0.22);
+  --color-border-strong: #bfd1ca;
+  --color-border-dark: #bfd1ca;
+
+  /* Lighter Aqua-SeaGreen Interactive Accents */
+  --color-accent: #45b592;              /* Filled primary button fill w/ #06281e ink (6.22:1) */
+  --color-accent-hover: #36a682;        /* Filled button hover w/ #06281e ink (5.21:1) */
+  --color-accent-deep: #36a682;         /* Pressed filled CTA alias */
+  --color-accent-soft: #e4f8f0;         /* Luminous mint-green wash tint */
+  --color-accent-border: #a5e3cb;       /* Crisp SeaGreen wash border */
+  --color-accent-line: #76dec0;         /* Soft highlight stroke */
+
+  --color-slate: #187a5b;               /* SeaGreen light-surface text/icon alias */
+  --color-slate-fill: #45b592;          /* Primary filled CTA alias */
+  --color-slate-hover: #36a682;
+  --color-slate-soft: #e4f8f0;
+  --color-slate-border: #a5e3cb;
+  --color-focus: #187a5b;
+
+  /* Semantic Status (all WCAG AA >= 4.73:1 on light surfaces) */
+  --color-status-danger: #be123c;
+  --color-status-danger-bg: #fff1f2;
+  --color-status-danger-border: #fecdd3;
+  --color-status-high: #b3390a;
+  --color-status-high-bg: #fff7ed;
+  --color-status-high-border: #fed7aa;
+  --color-status-warning: #92400e;
+  --color-status-warning-bg: #fffbeb;
+  --color-status-warning-border: #fde68a;
+  --color-status-success: #156d49;
+  --color-status-success-bg: #e4f8f0;
+  --color-status-success-border: #a5e3cb;
+  --color-status-info: #1d4ed8;
+  --color-status-info-bg: #eff6ff;
+  --color-status-info-border: #bfdbfe;
+
+  /* Overlays */
+  --color-nav-veil: rgba(251, 253, 252, 0.85);
+
+  /* Typography (Manrope Primary + JetBrains Mono) */
+  --font-family-primary: "Manrope", system-ui, sans-serif;
+  --font-family-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Typography Scale (aligned to DESIGN.md ramp) */
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-md: 13px;
+  --font-size-lg: 14px;
+  --font-size-xl: 15px;
+  --font-size-2xl: 15px;
+  --font-size-3xl: 22px;
+  --font-size-4xl: 32px;
+  --font-size-h2: 36px;
+  --font-size-display: clamp(2.25rem, 4.4vw, 3.875rem);
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 40px;
+  --space-10: 64px;
+  --space-12: 80px;
+
+  /* Radius Scale */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-control: 8px;
+  --radius-md: 10px;
+  --radius-node: 12px;
+  --radius-card: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 9999px;
+
+  /* Emil Kowalski Motion Curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-duration-fast: 160ms;
+  --motion-duration-instant: 180ms;
+  --motion-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Soft Daylight Neumorphic Shadows */
+  --shadow-sm: -2px -2px 6px rgba(255, 255, 255, 0.9), 2px 3px 8px rgba(15, 45, 38, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  --shadow-card: -4px -4px 10px rgba(255, 255, 255, 0.92), 4px 6px 14px rgba(15, 45, 38, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --shadow-inset: inset 2px 2px 5px rgba(15, 45, 38, 0.065), inset -2px -2px 5px rgba(255, 255, 255, 0.84);
+  --shadow-lift: -6px -6px 16px rgba(255, 255, 255, 0.92), 8px 14px 28px -6px rgba(15, 45, 38, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --shadow-accent: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px -2px rgba(32, 138, 104, 0.22);
+  --shadow-accent-hover: inset 0 1px 0 rgba(255, 255, 255, 0.50), 0 8px 18px -4px rgba(32, 138, 104, 0.28);
+
+  /* Z-Index */
+  --z-sticky: 100;
+}

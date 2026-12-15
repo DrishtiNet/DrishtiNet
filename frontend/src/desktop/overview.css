@@ -1,0 +1,225 @@
+/*
+ * [INPUT]: Uses the desktop semantic colors and the observation plot shared with Monitoring.
+ * [OUTPUT]: Styles the Overview observation desk, chronological activity, and compact supporting facts.
+ * [POS]: Keeps the plot and activity beside one another when the workspace has room, with a single reading order at narrow widths.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+
+.security-overview.overview-console {
+  container: workspace-overview / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+}
+
+.overview-console-toolbar,
+.overview-console-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.overview-console-toolbar {
+  min-height: 2rem;
+}
+
+.overview-console-primary,
+.overview-console-briefing,
+.overview-console-coverage {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid rgb(var(--dn-hairline));
+  border-radius: 0.625rem;
+  background: rgb(var(--dn-hairline));
+}
+
+.overview-console-coverage {
+  gap: 0.625rem;
+  background: rgb(var(--dn-surface-1));
+}
+
+.overview-console-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.625rem;
+  padding: 1rem;
+  background: rgb(var(--dn-surface-1));
+  overflow-wrap: anywhere;
+}
+
+.overview-console-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgb(var(--dn-ink));
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.overview-console-panel h2 svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: rgb(var(--dn-accent-400));
+}
+
+.overview-console-note,
+.overview-console-notice,
+.overview-console-source h3,
+.overview-console-coverage-group h3 {
+  color: rgb(var(--dn-ink-secondary));
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.overview-console-note {
+  max-width: 72ch;
+}
+
+.overview-console-notice {
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
+}
+
+.overview-console-plot figure {
+  padding: 0;
+  border: 0;
+  color: rgb(var(--dn-ink-secondary));
+}
+
+.overview-console-plot figure > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.5rem;
+}
+
+.overview-console-source {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: auto;
+  padding-top: 0.625rem;
+  border-top: 1px solid rgb(var(--dn-hairline));
+}
+
+.overview-console-source h3,
+.overview-console-coverage-group h3 {
+  font-weight: 600;
+}
+
+.overview-console-coverage-grid,
+.overview-console-coverage-group {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+  align-content: start;
+}
+
+.overview-console-coverage-grid {
+  gap: 1rem;
+}
+
+.overview-console-coverage-group {
+  padding-top: 0.5rem;
+  border-top: 1px solid rgb(var(--dn-hairline));
+}
+
+.overview-console-source dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.125rem;
+}
+
+.overview-console-source dl .overview-console-row {
+  gap: 0.375rem;
+  padding: 0.125rem 0;
+  border: 0;
+}
+
+.overview-console-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.1875rem 0.75rem;
+  padding: 0.375rem 0;
+  font-size: 0.8125rem;
+}
+
+.overview-console-row + .overview-console-row {
+  border-top: 1px solid rgb(var(--dn-hairline));
+}
+
+.overview-console-row dt,
+.overview-console-counts dt {
+  color: rgb(var(--dn-ink-secondary));
+}
+
+.overview-console-row dd {
+  color: rgb(var(--dn-ink));
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-console-timeline .overview-console-row {
+  display: grid;
+  gap: 0.125rem;
+  padding-block: 0.5rem;
+}
+
+.overview-console-timeline time {
+  color: rgb(var(--dn-ink));
+  font-family: var(--dn-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.overview-console-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.overview-console-counts > div {
+  display: flex;
+  flex: 1 1 5.5rem;
+  min-width: 0;
+  flex-direction: column-reverse;
+  gap: 0.125rem;
+}
+
+.overview-console-counts dt {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.overview-console-counts dd {
+  color: rgb(var(--dn-ink));
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-console-actions {
+  margin-top: auto;
+}
+
+@container workspace-overview (min-width: 49rem) {
+  .overview-console-primary {
+    grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr);
+  }
+
+  .overview-console-briefing {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+
+  .overview-console-coverage-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

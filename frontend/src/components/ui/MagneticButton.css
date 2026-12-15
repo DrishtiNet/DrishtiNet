@@ -1,0 +1,160 @@
+/*
+ * [INPUT]: imports tokens.css Mint-Pearl, SeaGreen, soft neumorphic shadow, and Emil motion tokens
+ * [OUTPUT]: styles .magnetic-btn primary, outline, and ghost variants with hover gating and active press
+ * [POS]: component stylesheet imported by MagneticButton.tsx
+ * [PROTOCOL]: Update this header on change, then check GEMINI.md
+ */
+@import "../../features/landing/tokens.css";
+
+.magnetic-btn-wrapper {
+  display: inline-block;
+  position: relative;
+}
+
+.magnetic-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  border: none;
+  border-radius: var(--radius-md, 10px);
+  cursor: pointer;
+  font-family: var(--font-family-primary, "Manrope", sans-serif);
+  font-weight: 600;
+  text-decoration: none;
+  overflow: hidden;
+  transition: box-shadow 180ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    transform 160ms var(--ease-out);
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.magnetic-btn:focus-visible {
+  outline: 2px solid var(--color-focus, #187a5b);
+  outline-offset: 2px;
+}
+
+.magnetic-btn:active {
+  transform: scale(0.97);
+}
+
+/* Ripple effect */
+.magnetic-btn__ripple {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.magnetic-btn--hovering .magnetic-btn__ripple::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--ripple-x, 50%) var(--ripple-y, 50%),
+    rgba(255, 255, 255, 0.22) 0%,
+    transparent 60%
+  );
+  opacity: 0;
+  animation: magneticRipple 0.45s var(--ease-out) forwards;
+}
+
+@keyframes magneticRipple {
+  0% {
+    opacity: 1;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+/* Sizes */
+.magnetic-btn--sm {
+  padding: 0.5rem 1.25rem;
+  font-size: var(--font-size-lg, 14px);
+}
+
+.magnetic-btn--md {
+  padding: 0.75rem 1.75rem;
+  font-size: var(--font-size-xl, 15px);
+}
+
+.magnetic-btn--lg {
+  padding: 0.9rem 2.25rem;
+  font-size: var(--font-size-3xl, 18px);
+}
+
+/* Primary Variant: Lighter Aqua-SeaGreen Tactile Elevation */
+.magnetic-btn--primary {
+  background: var(--color-accent, #45b592);
+  color: var(--color-text-light, #06281e);
+  box-shadow: var(--shadow-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .magnetic-btn--primary:hover {
+    background: var(--color-accent-hover, #36a682);
+    box-shadow: var(--shadow-accent-hover);
+  }
+
+  .magnetic-btn--outline:hover {
+    background: var(--color-surface-elevated, #f6faf8);
+    border-color: var(--color-accent-border, #a5e3cb);
+    box-shadow: var(--shadow-card);
+  }
+
+  .magnetic-btn--ghost:hover {
+    color: var(--color-text-primary, #0f211d);
+    background: var(--color-surface-inset, #e8f0ed);
+  }
+}
+
+/* Outline Variant */
+.magnetic-btn--outline {
+  background: var(--color-surface-raised, #fbfdfc);
+  color: var(--color-text-primary, #0f211d);
+  border: 1px solid var(--color-border-strong, #bfd1ca);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Ghost Variant */
+.magnetic-btn--ghost {
+  background: transparent;
+  color: var(--color-text-secondary, #2d4640);
+  box-shadow: none;
+}
+
+/* Content transition */
+.magnetic-btn__content {
+  position: relative;
+  z-index: 1;
+  transition: transform 160ms var(--ease-out);
+}
+
+@media (max-width: 768px) {
+  .magnetic-btn--lg {
+    padding: 0.75rem 1.75rem;
+    font-size: var(--font-size-xl, 15px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magnetic-btn,
+  .magnetic-btn__content,
+  .magnetic-btn:active {
+    transition: none;
+    transform: none;
+  }
+  .magnetic-btn--hovering .magnetic-btn__ripple::after {
+    animation: none;
+  }
+}

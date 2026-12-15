@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DrishtiNet",
+  "identifier": "dev.drishtinet.desktop.spike",
+  "build": {
+    "beforeBuildCommand": "npm run build -- --mode desktop-release",
+    "frontendDist": "../build/desktop-release"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "DrishtiNet",
+        "url": "index.html",
+        "create": false,
+        "devtools": false,
+        "dragDropEnabled": false,
+        "allowLinkPreview": false
+      }
+    ],
+    "security": {
+      "capabilities": ["default"],
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src ipc:; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app"],
+    "icon": ["icons/icon.png"],
+    "macOS": { "entitlements": "PairingCamera.entitlements.plist" },
+    "externalBin": ["binaries/drishtinet-sidecar"],
+    "resources": {
+      "binaries/runtime/": "sidecar/runtime/"
+    }
+  }
+}

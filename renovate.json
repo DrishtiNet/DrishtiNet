@@ -1,0 +1,88 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "prBodyNotes": [
+    "Before approving, confirm that the relevant [existing tests](https://github.com/DrishtiNet/DrishtiNet#verification) pass. Use the hosted workflow results when it runs."
+  ],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "dependencyDashboardApproval": false,
+    "prCreation": "immediate",
+    "automerge": false
+  },
+  "packageRules": [
+    {
+      "description": "Review native desktop dependencies, including TLS, signing and platform bindings",
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["frontend/src-tauri/**"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "Review backend and bundled engine runtime and packaging dependencies",
+      "matchManagers": ["pip_requirements"],
+      "matchFileNames": ["backend/requirements.txt", "packaging/engine/requirements-build.txt"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "Review the renderer runtime dependencies",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["frontend/package.json"],
+      "matchDepTypes": ["dependencies"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "Review renderer build and test toolchain updates",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["frontend/package.json"],
+      "matchPackageNames": ["vite", "@vitejs/plugin-react", "vitest", "typescript", "postcss", "autoprefixer", "tailwindcss", "@tailwindcss/vite"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "Review changes to the actions used by verification and packaging workflows",
+      "matchManagers": ["github-actions"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "Review container runtime and data service image updates",
+      "matchManagers": ["dockerfile", "docker-compose"],
+      "matchFileNames": ["frontend/Dockerfile", "backend/Dockerfile", "docker-compose.yml"],
+      "matchPackageNames": ["node", "python", "redis", "timescale/timescaledb"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "Qualify the Tauri JavaScript API, native runtime, build crate and dialog plugin together",
+      "matchManagers": ["npm", "cargo"],
+      "matchFileNames": ["frontend/package.json", "frontend/src-tauri/Cargo.toml"],
+      "matchPackageNames": ["@tauri-apps/api", "tauri", "tauri-build", "tauri-plugin-dialog"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "tauri monorepo",
+      "prBodyNotes": [
+        "Confirm that `@tauri-apps/api` and `tauri` resolve to the same minor version and that `tauri-build` and `tauri-plugin-dialog` support it."
+      ]
+    },
+    {
+      "description": "Qualify PyInstaller and its hooks in the same native engine packaging update",
+      "matchManagers": ["pip_requirements"],
+      "matchFileNames": ["packaging/engine/requirements-build.txt"],
+      "matchPackageNames": ["pyinstaller", "pyinstaller-hooks-contrib"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "desktop engine packager"
+    },
+    {
+      "description": "Review each major update independently, including packages grouped by the preset",
+      "matchUpdateTypes": ["major"],
+      "groupName": null,
+      "groupSlug": null,
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    }
+  ]
+}

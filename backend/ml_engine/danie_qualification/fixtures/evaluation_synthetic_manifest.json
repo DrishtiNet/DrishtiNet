@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "rights": {
+    "authorization": "synthetic_fixture_only",
+    "statement": "Generated counters and labels for correctness only."
+  },
+  "source": {
+    "kind": "synthetic",
+    "provenance": "Deterministic hand-constructed counter and event fixture."
+  },
+  "time_bounds": {
+    "start": "2026-01-01T00:00:00+00:00",
+    "end": "2026-01-01T00:05:00+00:00"
+  },
+  "device_ids": [
+    "device-a",
+    "device-b"
+  ],
+  "label_availability": {
+    "independent": false,
+    "description": "Synthetic labels designed to exercise metrics and abstention."
+  },
+  "split_id": "synthetic-evaluation-v1",
+  "nonoverlap_declaration": {
+    "declared": true,
+    "train_ids": [
+      "device-a-01",
+      "device-a-02",
+      "device-a-03"
+    ],
+    "validation_ids": [
+      "device-a-04",
+      "device-a-05",
+      "device-a-06",
+      "device-a-07"
+    ],
+    "calibration_ids": [
+      "device-a-08",
+      "device-a-09"
+    ],
+    "test_ids": [
+      "device-a-10",
+      "device-a-11",
+      "device-a-12",
+      "device-a-13",
+      "device-a-14",
+      "device-a-15",
+      "device-a-16",
+      "device-a-17",
+      "device-a-18",
+      "device-b-01",
+      "device-b-02",
+      "device-b-03"
+    ]
+  }
+}

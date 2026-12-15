@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "candidate_sha256": "<REPLACE_WITH_SIGNED_INSTALLER_SHA256>",
+  "l20_release": {
+    "candidate_sha256": "<REPLACE_WITH_SIGNED_INSTALLER_SHA256>",
+    "status": "pending",
+    "evidence_ref": null
+  },
+  "authorized_devices": {
+    "candidate_sha256": "<REPLACE_WITH_SIGNED_INSTALLER_SHA256>",
+    "status": "pending",
+    "evidence_ref": null
+  },
+  "capacity_and_limitations": {
+    "candidate_sha256": "<REPLACE_WITH_SIGNED_INSTALLER_SHA256>",
+    "status": "pending",
+    "evidence_ref": null
+  },
+  "support_ready": {
+    "candidate_sha256": "<REPLACE_WITH_SIGNED_INSTALLER_SHA256>",
+    "status": "pending",
+    "evidence_ref": null
+  },
+  "manual_feedback_ready": {
+    "candidate_sha256": "<REPLACE_WITH_SIGNED_INSTALLER_SHA256>",
+    "status": "pending",
+    "evidence_ref": null
+  }
+}

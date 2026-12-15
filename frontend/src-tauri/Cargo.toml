@@ -1,0 +1,68 @@
+[package]
+name = "drishtinet-desktop"
+version = "0.1.0"
+edition = "2021"
+
+[build-dependencies]
+cc = "=1.12.0"
+tauri-build = { version = "=2.7.6", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.7", features = ["tray-icon"] }
+tauri-plugin-dialog = "=2.8.4"
+getrandom = "=0.3.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zeroize = "=1.9.0"
+spake2 = "=0.4.0"
+danie-pairing = { path = "danie-pairing" }
+danie-counter = { path = "danie-counter" }
+danie-flow = { path = "danie-flow" }
+
+[dev-dependencies]
+tauri = { version = "=2.12.7", features = ["test"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+base64 = "=0.23.1"
+rcgen = { version = "=0.14.10", default-features = false, features = ["ring", "zeroize"] }
+ring = "=0.17.14"
+rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std"] }
+time = "=0.3.55"
+x509-parser = { version = "=0.18.1", features = ["verify"] }
+rfd = { version = "=0.17.2", default-features = false }
+core-foundation-sys = "=0.8.7"
+security-framework-sys = "=2.17.0"
+block2 = "=0.6.2"
+httparse = "=1.10.1"
+native-tls = "=0.2.18"
+objc2 = "=0.6.5"
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["block2", "NSAlert", "NSApplication", "NSButton", "NSControl", "NSImage", "NSImageCell", "NSImageView", "NSResponder", "NSSecureTextField", "NSText", "NSTextField", "NSView", "NSWindow", "objc2-core-graphics"] }
+objc2-core-foundation = { version = "=0.3.2", default-features = false, features = ["CFCGTypes"] }
+objc2-core-graphics = { version = "=0.3.2", default-features = false, features = ["CGImage"] }
+objc2-core-image = { version = "=0.3.2", default-features = false, features = ["CIColor", "CIContext", "CIDetector", "CIFeature", "CIFilter", "CIImage", "objc2-core-foundation", "objc2-core-graphics"] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["NSBundle", "NSGeometry", "NSRange", "NSString", "objc2-core-foundation"] }
+objc2-user-notifications = { version = "=0.3.2", default-features = false, features = ["std", "block2", "UNNotification", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotificationSettings", "UNNotificationTrigger", "UNUserNotificationCenter"] }
+sha2 = "=0.10.9"
+tokio = { version = "=1.54.1", features = ["net", "io-util", "time", "macros", "rt"] }
+tokio-native-tls = "=0.3.1"
+tokio-util = "=0.7.19"
+
+[target.'cfg(all(target_os = "windows", target_arch = "x86_64"))'.dependencies]
+windows-sys = { version = "=0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_JobObjects",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

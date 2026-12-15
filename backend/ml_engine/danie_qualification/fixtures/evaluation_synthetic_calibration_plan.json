@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "manifest_sha256": "75539079cfe884500231449b8180c2e1bec2aa079aee2f11b555850f9aae9b54",
+  "observations_sha256": "3840ca699eb1aafd6aaf1ce818bad81eb2449ab87e464302325f494be17dae7e",
+  "min_reference": 3,
+  "max_reference": 4,
+  "static_tx_bytes_per_second": 5000,
+  "holdout_devices": ["device-b"],
+  "calibration": {
+    "min_benign_decisions": 1,
+    "min_benign_device_ms": 5000,
+    "min_benign_coverage_bps": 5000,
+    "max_false_alerts_per_benign_hour_milli": 0,
+    "candidates": {
+      "D": [{"alert_bps": 5000, "clear_bps": 2500}],
+      "global_median_mad": [{"alert_bps": 5000, "clear_bps": 2500}],
+      "static_tx_rate": [{"alert_bps": 5000, "clear_bps": 2500}],
+      "P": [{"alert_bps": 5000, "clear_bps": 2500}],
+      "D+P": [{"alert_bps": 5000, "clear_bps": 2500}],
+      "D_approved_update": [{"alert_bps": 5000, "clear_bps": 2500}]
+    }
+  }
+}

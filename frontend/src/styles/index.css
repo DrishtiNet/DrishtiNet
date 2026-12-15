@@ -1,0 +1,313 @@
+/*
+ * [INPUT]: depends on Tailwind CSS layers and theme utilities in frontend/tailwind.config.js
+ * [OUTPUT]: defines :root --dn-* RGB design tokens, Emil easing curves, soft neumorphic surfaces (.neu-card, .neu-inset), Mint-Pearl & SeaGreen base styles, focus rings, pointer affordances, scrollbars, motion rules, and React Flow controls
+ * [POS]: global stylesheet loaded by frontend/src/main.tsx across console and auth views
+ * [PROTOCOL]: Update this header on change, then check GEMINI.md
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --dn-canvas: 242 247 245;        /* #f2f7f5 */
+  --dn-surface-1: 251 253 252;     /* #fbfdfc */
+  --dn-surface-2: 246 250 248;     /* #f6faf8 */
+  --dn-inset: 232 240 237;         /* #e8f0ed */
+  --dn-hairline: 216 228 223;      /* #d8e4df */
+  --dn-edge-strong: 191 209 202;   /* #bfd1ca */
+  --dn-inverse-canvas: 15 33 29;   /* #0f211d */
+  --dn-inverse-ink: 242 247 245;   /* #f2f7f5 */
+
+  --dn-ink: 15 33 29;              /* #0f211d */
+  --dn-ink-secondary: 45 70 64;    /* #2d4640 */
+  --dn-ink-muted: 75 102 95;       /* #4b665f */
+  --dn-on-primary: 6 40 30;        /* #06281e */
+
+  --dn-accent-300: 118 222 192;    /* #76dec0 */
+  --dn-accent-400: 24 122 91;      /* #187a5b */
+  --dn-accent-500: 69 181 146;     /* #45b592 */
+  --dn-accent-600: 54 166 130;     /* #36a682 */
+  --dn-accent-wash: 228 248 240;   /* #e4f8f0 */
+  --dn-accent-border: 165 227 203; /* #a5e3cb */
+
+  --dn-risk-safe: 21 109 73;       /* #156d49 */
+  --dn-risk-low: 29 78 216;        /* #1d4ed8 */
+  --dn-risk-medium: 146 64 14;     /* #92400e */
+  --dn-risk-high: 179 57 10;       /* #b3390a */
+  --dn-risk-critical: 190 18 60;   /* #be123c */
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background-color: rgb(var(--dn-canvas));
+    color: rgb(var(--dn-ink));
+    @apply font-body antialiased;
+  }
+  body {
+    @apply min-h-screen;
+    background-color: rgb(var(--dn-canvas));
+    color: rgb(var(--dn-ink));
+    font-feature-settings: "cv01", "cv05", "cv09", "cv11", "ss03", "ss07", "dlig", "tnum";
+  }
+  ::selection {
+    background-color: rgba(69, 181, 146, 0.24);
+    color: rgb(var(--dn-ink));
+  }
+
+  /* Pointer affordance on all enabled interactive controls (R-39) */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* High-contrast keyboard focus indicator everywhere (R-32) */
+  :focus-visible {
+    outline: 2px solid rgb(var(--dn-accent-400));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .neu-card {
+    background-color: rgb(var(--dn-surface-1));
+    border: 1px solid rgb(var(--dn-hairline));
+    box-shadow:
+      -4px -4px 10px rgba(255, 255, 255, 0.92),
+      4px 6px 14px rgba(15, 45, 38, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  }
+  .neu-inset {
+    background-color: rgb(var(--dn-inset));
+    border: 1px solid rgb(var(--dn-hairline));
+    box-shadow:
+      inset 2px 2px 5px rgba(15, 45, 38, 0.065),
+      inset -2px -2px 5px rgba(255, 255, 255, 0.84);
+  }
+  .neu-interactive {
+    transition:
+      transform 160ms var(--ease-out),
+      box-shadow 180ms var(--ease-out),
+      border-color 180ms var(--ease-out),
+      background-color 180ms var(--ease-out);
+  }
+  .neu-interactive:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .neu-interactive:hover {
+    border-color: rgb(var(--dn-edge-strong));
+    box-shadow:
+      -5px -5px 12px rgba(255, 255, 255, 0.96),
+      6px 9px 18px rgba(15, 45, 38, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--dn-edge-strong)) rgb(var(--dn-surface-2));
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: rgb(var(--dn-surface-2));
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--dn-edge-strong));
+    border-radius: 9999px;
+  }
+
+  .framer-gradient-violet {
+    background: linear-gradient(135deg, rgb(var(--dn-surface-1)) 0%, rgb(var(--dn-accent-wash)) 100%);
+  }
+  .framer-gradient-magenta {
+    background: linear-gradient(135deg, rgb(var(--dn-surface-1)) 0%, rgb(var(--dn-inset)) 100%);
+  }
+  .framer-gradient-orange {
+    background: linear-gradient(135deg, rgb(var(--dn-surface-1)) 0%, rgb(var(--dn-surface-2)) 100%);
+  }
+  .framer-gradient-coral {
+    background: linear-gradient(135deg, rgb(var(--dn-canvas)) 0%, rgb(var(--dn-surface-1)) 100%);
+  }
+}
+
+/* Mint-pearl console surface */
+.console-atmos {
+  position: relative;
+  background-color: rgb(var(--dn-canvas));
+}
+
+/* Registration ticks - quiet architectural corner markers */
+.reg-frame { position: relative; }
+.reg-tick {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: rgb(var(--dn-hairline));
+  transition: border-color 180ms var(--ease-out);
+  pointer-events: none;
+}
+.reg-frame:hover .reg-tick { border-color: rgb(var(--dn-edge-strong)); }
+.reg-tl { top: 7px; left: 7px; border-top: 1.5px solid; border-left: 1.5px solid; }
+.reg-tr { top: 7px; right: 7px; border-top: 1.5px solid; border-right: 1.5px solid; }
+.reg-bl { bottom: 7px; left: 7px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+.reg-br { bottom: 7px; right: 7px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+/* Static indicator dot */
+.tele-dot {
+  opacity: 1;
+}
+
+/* App motion (Emil custom ease-out, never scale(0)) */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-page-enter {
+  animation: page-enter 200ms var(--ease-out) both;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+.animate-toast-in {
+  animation: toast-in 200ms var(--ease-out) both;
+}
+@keyframes card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.animate-card-enter {
+  animation: card-enter 220ms var(--ease-out) both;
+}
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animate-popover-in {
+  animation: popover-in 180ms var(--ease-out) both;
+}
+
+/* Path-rail connectors (auth) */
+.auth-dash {
+  stroke-dasharray: 6;
+  animation: dash-flow 1.4s linear infinite;
+}
+
+/* Auth mint-pearl backdrop */
+.auth-atmos {
+  background-color: rgb(var(--dn-surface-2));
+}
+
+/* React Flow overrides for Mint-Pearl & SeaGreen canvas */
+.react-flow__attribution {
+  background: rgba(242, 247, 245, 0.88);
+  color: rgb(var(--dn-ink-muted));
+}
+.react-flow__edge-path {
+  transition: opacity 150ms var(--ease-out), stroke 150ms var(--ease-out);
+}
+.rf-edge-toppath .react-flow__edge-path {
+  stroke-dasharray: 8;
+  animation: dash-flow 1.2s linear infinite;
+}
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-edge-toppath .react-flow__edge-path,
+  .auth-dash,
+  .animate-page-enter,
+  .animate-toast-in,
+  .animate-card-enter,
+  .animate-popover-in,
+  .animate-shimmer,
+  .animate-spin,
+  .animate-spin-slow {
+    animation: none !important;
+  }
+  .neu-interactive:active {
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* React Flow Controls - Mint-Pearl Soft Neumorphism */
+.react-flow__controls {
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.92),
+    4px 6px 14px rgba(15, 45, 38, 0.06) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  border: 1px solid rgb(var(--dn-hairline)) !important;
+}
+.react-flow__controls-button {
+  background-color: rgb(var(--dn-surface-1)) !important;
+  border-bottom: 1px solid rgb(var(--dn-hairline)) !important;
+  fill: rgb(var(--dn-ink-secondary)) !important;
+  color: rgb(var(--dn-ink-secondary)) !important;
+  transition: background-color 160ms var(--ease-out), fill 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.react-flow__controls-button:hover {
+  background-color: rgb(var(--dn-surface-2)) !important;
+  fill: rgb(var(--dn-ink)) !important;
+  color: rgb(var(--dn-ink)) !important;
+}
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}

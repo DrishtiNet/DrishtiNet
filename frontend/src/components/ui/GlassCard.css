@@ -1,0 +1,62 @@
+/*
+ * [INPUT]: imports tokens.css Mint-Pearl, SeaGreen, soft neumorphic shadow, and Emil motion tokens
+ * [OUTPUT]: styles .glass-card Porcelain and Soft Mint cards with hover gating
+ * [POS]: component stylesheet imported by GlassCard.tsx
+ * [PROTOCOL]: Update this header on change, then check GEMINI.md
+ */
+@import "../../features/landing/tokens.css";
+
+.glass-card {
+  position: relative;
+  padding: 1.5rem;
+  background: #fbfdfc;
+  border: 1px solid #d8e4df;
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: transform 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-card--hoverable:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+    border-color: #a5e3cb;
+  }
+}
+
+.glass-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  background: #e8f0ed;
+  border: 1px solid #d8e4df;
+  box-shadow: var(--shadow-inset);
+}
+
+/* Soft Mint tonal surface variant */
+.glass-card--dark,
+.glass-card--stone {
+  background: #f6faf8;
+  border: 1px solid #d8e4df;
+}
+
+@media (max-width: 768px) {
+  .glass-card {
+    padding: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-card,
+  .glass-card--hoverable:hover {
+    transition: none;
+    transform: none;
+  }
+}

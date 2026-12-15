@@ -1,0 +1,2 @@
+# Compatibility path used by the published Windows quick start.
+-r ../engine/requirements-build.txt

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+[INPUT]: The Tauri app bundle generator.
+[OUTPUT]: The macOS camera permission prompt for native pairing.
+[POS]: Describes the sole reason the app requests camera access.
+[PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
+<plist version="1.0">
+<dict>
+    <key>NSCameraUsageDescription</key>
+    <string>DrishtiNet uses the camera when you choose to scan a device pairing code.</string>
+</dict>
+</plist>
