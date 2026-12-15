@@ -1,7 +1,7 @@
 """Generate CycloneDX evidence for a DrishtiNet release candidate.
 
 [INPUT]: Uses pinned dependencies, freeze metadata, candidate SHA-256 and optional mounted app, installer, Cargo and frozen Python evidence.
-[OUTPUT]: Writes deterministic CycloneDX JSON to standard output.
+[OUTPUT]: Writes deterministic CycloneDX JSON, including L20 asset comparisons for mounted app inventories.
 [POS]: Supports portable dependency inventories; frozen evidence requires the bounded POSIX reader.
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -47,6 +47,13 @@ MAX_BUNDLE_ENTRIES = 25_000
 FROZEN_RUNTIME_PREFIX = "Contents/Resources/sidecar/runtime/"
 FROZEN_INTERNAL_PREFIX = FROZEN_RUNTIME_PREFIX + "_internal/"
 FROZEN_ENGINE = FROZEN_RUNTIME_PREFIX + "drishtinet-engine"
+# Historical reference records in docs/L20_REDISTRIBUTION_INVENTORY.md, not release approvals.
+L20_ASSETS = {
+    "l20-checkpoint": ("ml_engine/checkpoints/baseline_weights.pt", 15_831_889,
+                       "6a28b54e756ed9201d14febd16e726bf1c93a4d298eca8af05549ead6df39d03"),
+    "l20-preview": ("test_data/benign_traffic.csv", 407_305,
+                    "af74aa58e8b660a6ab4a7ec6e923ff8f5e892ef8d37909386913f0dfdf3ec7a3"),
+}
 MAX_PYZ_ENTRIES = 20_000
 MAX_PYZ_DISTRIBUTIONS = 512
 MAX_PYZ_RECORD_BYTES = 64 * 1024 * 1024
@@ -565,6 +572,22 @@ def _attach_frozen_python(raw, digest, payload, python, site_packages):
         )
 
 
+def _project_asset_summary(bundle):
+    # bundle_components has already checked the candidate, unique paths and entry shapes.
+    records = {item["path"]: item for item in bundle["entries"]}
+    for key, (path, size, digest) in L20_ASSETS.items():
+        entry = records.get(FROZEN_INTERNAL_PREFIX + path)
+        if entry is None:
+            status = "missing"
+        elif entry["type"] == "symlink":
+            status = "symlink"
+        elif entry["size_bytes"] == size and entry["sha256"].lower() == digest:
+            status = "matched"
+        else:
+            status = "mismatched"
+        yield property_value(key, status)
+
+
 def _reconcile_python_notices(payload, records):
     matched = unmatched = 0
     for entry in payload:
@@ -594,6 +617,7 @@ def make_bom(artifact_sha256, site_packages, *, bundle=None, installer=None, car
         if not payload:
             raise ValueError("The installer inventory requires the mounted bundle inventory.")
         outer = list(_payload_components(installer, artifact_sha256, installer=True))
+    asset_summary = _project_asset_summary(bundle) if bundle is not None else ()
     notice_records = defaultdict(list)
     python = list(python_components(site_packages, notice_records=notice_records if payload else None))
     if not python:
@@ -650,6 +674,7 @@ def make_bom(artifact_sha256, site_packages, *, bundle=None, installer=None, car
                 property_value("artifact-hash-source", "Caller-supplied candidate SHA-256"),
                 property_value("pending-reconciliation", pending),
                 *notice_summary,
+                *asset_summary,
             ],
         },
         "components": components,
