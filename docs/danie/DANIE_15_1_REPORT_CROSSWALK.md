@@ -1,6 +1,6 @@
 # DANIE report identifiers at schema 22
 
-[F01 #1](https://github.com/DrishtiNet/DrishtiNet/issues/1) continues [the original inventory](https://github.com/soumyachk101/DrishtiNet/issues/55). The reports cite `522c9f98` (schema 12). The [migration list](../../backend/app/local_runtime/migrations.py) at `a26e47f1cf644cd07709e4c865d7619ac3986253` ends in the v22 deferred counter queue. Report versions are not SQLite revisions. Report labels and page references below come from the imported crosswalk, not a fresh inspection of the PDFs.
+[F01 #1](https://github.com/DrishtiNet/DrishtiNet/issues/1) continues [the original inventory](https://github.com/soumyachk101/DrishtiNet/issues/55). The reports cite `522c9f98` (schema 12). The [migration list](../../backend/app/local_runtime/migrations.py) at `a26e47f1cf644cd07709e4c865d7619ac3986253` ends in the v22 deferred counter queue. Report versions are not SQLite revisions. The v14+ Post-Quantum Cryptography Master Report (pp. 1–4, 8–10) and the v15 Drishti-Nano Master Architecture Report (pp. 1–3, 21–23) were checked against this crosswalk. These pages identify requirements, not verified results.
 
 The [implementation record](../IMPLEMENTATION_STATUS.md) remains authoritative for verification and release status. Neither a workstream nor a test name is proof of qualification.
 
@@ -71,7 +71,8 @@ Examples of what the existing evidence does **not** establish:
 
 | Source and claim | Evidence still required |
 | --- | --- |
-| v14+ P1–P6: cryptographic guarantees or compliance | No approval or certification inferred. [C01 #8](https://github.com/DrishtiNet/DrishtiNet/issues/8) inventories suites; [C09 #12](https://github.com/DrishtiNet/DrishtiNet/issues/12) and [Q06 #38](https://github.com/DrishtiNet/DrishtiNet/issues/38) require qualification and independent review. Regulatory claims need separate evidence for the named standard and scope. |
+| v14+ P1–P6 and v15 pp. 2–3: cryptographic guarantees or FIPS compliance | No approval or certification inferred. [C01 #8](https://github.com/DrishtiNet/DrishtiNet/issues/8) inventories suites; [C09 #12](https://github.com/DrishtiNet/DrishtiNet/issues/12) and [Q06 #38](https://github.com/DrishtiNet/DrishtiNet/issues/38) require qualification and independent review. Regulatory claims need separate evidence for the named standard and scope. |
+| v14+ §4.2 and v15 §12: zero regressions; v15 FM12: schema-12 compatibility | Unsupported. The reports use different failure definitions. Compare versioned cases on pinned builds and exercise a real schema-12 fixture before claiming continuity. |
 | v15 M2, M6–M8: memory, retention, reconnect and platform parity | Targets only. [Q03 #36](https://github.com/DrishtiNet/DrishtiNet/issues/36) needs workload, build, OS, physical hardware and raw results. Core allocation is not process RSS. |
 | Schema 22 and v15: real-world detection or prediction rates | [Synthetic fixtures](RESEARCH_AND_CLAIMS.md) do not supply independent labels. [Q02 #35](https://github.com/DrishtiNet/DrishtiNet/issues/35) requires a held-out evaluation. |
 | Both reports: novelty or patent status | Unknown. [Q08 #42](https://github.com/DrishtiNet/DrishtiNet/issues/42) requires provenance, author and IP review before disclosure. |
@@ -118,4 +119,4 @@ Use workstream IDs, not issue-number ranges. The [original Q09](https://github.c
 | [Q08 #42](https://github.com/DrishtiNet/DrishtiNet/issues/42) | F01, C09, Q02, Q03, Q06 |
 | [Q09 #41](https://github.com/DrishtiNet/DrishtiNet/issues/41) | F01–F07, C01–C09, N01–N13, G01–G05, Q01–Q08 (check applicability) |
 
-**Inventory check.** At the organization revision above, the 42 imported issue mappings plus historical F02 give 43 workstreams and 149 dependency edges, with no cycle. From the repository root, `grep -Ec '^\| v14\+:FM[0-9]{2} \|' docs/danie/DANIE_15_1_REPORT_CROSSWALK.md` returns 12 paired rows. No runtime tests were run for this document. Maintainer review of the mappings and dependency graph is still pending.
+**Inventory check.** The source baseline is `a26e47f1cf644cd07709e4c865d7619ac3986253`. A documentation review of `50e83cd62857704639f3fc859d18760833de60e8` matched all 42 imported issue dependency lists plus historical F02 to the table: 43 workstreams, 149 edges, no cycles. All 15 relative links resolved. The review checked all six plane labels, ten requirements and 24 versioned aliases against the cited report tables. From the repository root, `grep -Ec '^\| v14\+:FM[0-9]{2} \|' docs/danie/DANIE_15_1_REPORT_CROSSWALK.md` returns 12 paired rows. No runtime tests were run for this document. This review is not maintainer sign-off.
