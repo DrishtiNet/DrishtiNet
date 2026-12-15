@@ -1,6 +1,6 @@
 """
 [INPUT]: Uses synthetic Tauri NSIS scripts with small and large resource lists and two disposable Windows binary fixtures.
-[OUTPUT]: Verifies candidate binding, input rejection and redaction of builder failures.
+[OUTPUT]: Verifies installer size and digest binding, input rejection and redaction of builder failures.
 [POS]: Exercises the Windows packaging handoff parser on any Python build host.
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -11,6 +11,7 @@ from io import StringIO
 import json
 from pathlib import Path
 from runpy import run_path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -122,6 +123,41 @@ class WebView2HandoffTests(TestCase):
             installer.write_bytes(b"not an executable")
             with self.assertRaises(ValueError):
                 handoff(script(), setup, installer)
+
+    def test_tester_cli_compares_setup_size_even_when_digest_matches(self):
+        path = Path(__file__).resolve().parents[2] / "scripts/qualification/verify-windows-installer-evidence.py"
+        verifier = run_path(str(path))
+        with TemporaryDirectory() as root:
+            setup = Path(root, verifier["INSTALLER_FILENAME"])
+            installer, record = Path(root, _FILENAME), Path(root, "WEBVIEW2-HANDOFF.json")
+            setup.write_bytes(b"MZsynthetic setup")
+            installer.write_bytes(b"MZoffline input")
+            evidence = handoff(script(), setup, installer)
+            digest = evidence["installer"]["sha256"]
+            pending = {"outcome": "pending", "observations": {}, "evidence_ids": [], "blocker_id": None}
+            observed = {
+                "schema_version": 1, "source_commit": "a" * 40, "packaged_changes_id": None,
+                "installer_filename": setup.name, "expected_installer_sha256": digest,
+                "observed_installer_sha256": digest, "workspace_schema": 22, "webview2": evidence["webview2"],
+                "windows": {"edition": "test", "version": "1", "build": "1", "architecture": "x64"},
+                "run_at": "2026-01-01T00:00:00Z", "network_isolation_id": "fixture",
+                "checks": {key: pending for key in verifier["REQUIRED_OBSERVATIONS"]},
+                "limitations": verifier["LIMITATIONS"],
+            }
+            for delta in (0, -1, 1):
+                with self.subTest(delta=delta):
+                    evidence["installer"]["size_bytes"] = setup.stat().st_size + delta
+                    record.write_text(json.dumps(evidence), encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, "-I", "-B", str(path), "--installer", str(setup),
+                         "--webview2-handoff", str(record), "--workspace-schema", "22"],
+                        input=json.dumps(observed), text=True, capture_output=True, timeout=15,
+                    )
+                    self.assertEqual(result.returncode, 2 if delta else 1, result.stderr)
+                    decision = json.loads(result.stdout)
+                    self.assertEqual(decision["decision"], "blocked" if delta else "pending")
+                    if delta:
+                        self.assertEqual(decision["error"], "builder handoff does not match the supplied installer size")
 
     def test_tester_accepts_matching_handoff_and_rejects_another_setup(self):
         verifier = run_path(str(Path(__file__).resolve().parents[2]
