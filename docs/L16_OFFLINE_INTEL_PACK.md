@@ -30,6 +30,33 @@ An exact match requires evidence linking the canonical product to a verified ins
 
 The desktop **Offline intelligence** view provides a manual `vendor:product` catalog lookup. Installed-version provenance is unavailable from the current inventory schema, so the catalog shows relevant results as version unknown and creates no asset associations. Use synthetic matcher fixtures for the exact-version controls. The SQLite archive and pack content are separate. Preserve signed source packs alongside workspace recovery material.
 
+## Q05 source regression evidence
+
+On Linux x86_64 (Python 3.12.16, cryptography 50.0.0, Pydantic 2.13.4), the
+source files at `35d64841b881f4c5aa08b7d3b4ee65a565dbe363` plus
+[`test_intel_pack_service.py`](../backend/tests/test_intel_pack_service.py)
+gave the following result from `backend/`:
+
+```text
+$ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python -m unittest test_intel_pack_service test_intel_trust_roots test_software_advisory_projection
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 0.122s
+
+OK
+```
+
+The four new tests use a temporary writer lease, the L16 fixture publisher
+and a controlled clock. After reopening the workspace, a removed key ID or
+changed envelope digest made the active pack unavailable. Rejected updates
+preserved rollback and its revision floor. At the exact expiry instant a
+digest-bound package match became historical, while manual catalog lookup
+remained `version_unknown`.
+
+These are source checks, not installed qualification. Q05 remains **blocked**
+on approved publisher roots and packs, installed offline observation, and
+authorized provider and credential checks. The checklist below is unchanged.
+
 ## Testing-team checklist
 
 | Case | Procedure and expected behavior | Outcome |
