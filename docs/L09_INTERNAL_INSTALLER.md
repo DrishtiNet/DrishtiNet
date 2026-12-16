@@ -33,6 +33,21 @@ For a newer candidate, pass its expected revision from the build evidence with `
 
 Exit `0` reports `eligible_for_maintainer_review` when the artifacts match and all three checks have recorded passes. Exit `1` reports `blocked` when the artifacts and record are valid and an outcome remains open or failed. Exit `2` reports invalid inputs or invocation. Archive the JSON result with the evidence record. Track clean-machine qualification, Developer ID, and notarization as independent candidate-specific gates. [Clean-machine evidence](#clean-machine-evidence) · [Public distribution gates](L20_DISTRIBUTION.md#gate-decision-and-evidence-retention)
 
+### Installed lifecycle smoke (F07)
+
+The three checks above only cover launch, schema readiness and reopen. For an isolated installed run, add `--installed-lifecycle` and the **explicit** schema from this build to the same command. Supply the same candidate-bound JSON object, with the following additions to `checks`. Each check uses the same outcome, observations and evidence ID rules. All listed observations must be boolean `true` for a pass.
+
+| Check | Additional observations | Evidence for this run |
+| --- | --- | --- |
+| `installed_launch` | `isolated_workspace`, `account_free`, `off_host_network_denied` | Disposable local account, fresh workspace and network isolation through final quit, with loopback available. |
+| `csv_import` | `cancel_left_state_unchanged`, `fixture_forecast_saved` | Cancel, then import the synthetic CSV described below and record its digest and saved forecast. |
+| `report_export` | `cancel_wrote_nothing`, `offline_report_matches_forecast`, `raw_inputs_omitted` | Cancel, then save a new HTML file. Record its digest and verify the offline summary omits input filename, addresses and raw rows. |
+| `recovery` | `separate_copy_matches_backup`, `live_workspace_retained`, `denial_published_nothing` | Verify the forecast in a restored copy, the unchanged live workspace and a separate denied Keychain attempt as in [L19 step 7](L19_NATIVE_E2E.md#clean-machine-walkthrough). |
+| `reopen` | `saved_forecast_retained` | Verify the same saved import persists once in the original workspace after reopening. |
+| `shutdown` | `owned_processes_exited`, `engine_listener_closed`, `activation_socket_closed` | Observe cleanup at both quits per the table below. |
+
+Use `not_run` for unattempted cases. The result scope is `internal_macos_installed_lifecycle`. This checks the record against the verified app and DMG; it does not perform the actions, establish a clean host, or qualify signing or two-device operation. Keep the exact source commit, toolchains, executable hashes and build provenance with the evidence index. Do not substitute the historical L19 installer digest for the new build.
+
 ## Prepare the clean target and disposable fixture
 
 1. Use an Apple Silicon Mac or a clean macOS VM on Apple Silicon. Start from a fresh OS install or pristine snapshot with a disposable local macOS account, no prior DrishtiNet install or workspace, and no separately installed Python, Node, Rust, or Docker. Leave Xcode, Command Line Tools, and package managers uninstalled. Record the OS build, hardware or VM, and tool inventory. An OS-supplied command or developer-tool stub is distinct from an installed interpreter or toolchain. Do not invoke stubs that prompt to install developer tools.

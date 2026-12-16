@@ -1,7 +1,7 @@
 """Check the internal macOS candidate verifier with disposable local files.
 
 [INPUT]: Synthetic app and installer bytes with exact builder checksums and redacted observation records.
-[OUTPUT]: Verifies schema selection, backward compatibility, blocked states and artifact mismatch rejection.
+[OUTPUT]: Checks historical smoke and explicit installed lifecycle evidence, blocked states and mismatched artifacts.
 [POS]: Exercises operator-side evidence binding before a separate installed-app qualification.
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -62,6 +62,7 @@ class InternalCandidateVerifierTests(unittest.TestCase):
             [sys.executable, "-B", str(_VERIFY), "--app", str(self.app), "--dmg", str(self.dmg), *options],
             input=json.dumps(record).encode(), capture_output=True, timeout=12, check=False,
         )
+        self.assertTrue(result.stdout, result.stderr.decode())
         return result.returncode, json.loads(result.stdout)
 
     def test_accepts_current_and_historical_schema_with_distinct_output(self):
@@ -95,3 +96,55 @@ class InternalCandidateVerifierTests(unittest.TestCase):
         status, changed = self.verify(self.record(22), "--workspace-schema", "22")
         self.assertEqual(status, 2)
         self.assertIn("DMG SHA-256 does not match", changed["error"])
+
+    def lifecycle_record(self):
+        record = self.record(22)
+        checks = record["checks"]
+        checks["installed_launch"]["observations"].update(
+            isolated_workspace=True, account_free=True, off_host_network_denied=True,
+        )
+        checks["reopen"]["observations"]["saved_forecast_retained"] = True
+        for name, observations in {
+            "csv_import": ("cancel_left_state_unchanged", "fixture_forecast_saved"),
+            "report_export": ("cancel_wrote_nothing", "offline_report_matches_forecast", "raw_inputs_omitted"),
+            "recovery": ("separate_copy_matches_backup", "live_workspace_retained", "denial_published_nothing"),
+            "shutdown": ("owned_processes_exited", "engine_listener_closed", "activation_socket_closed"),
+        }.items():
+            checks[name] = {"outcome": "pass", "observations": dict.fromkeys(observations, True), "evidence_ids": [name]}
+        return record
+
+    def test_installed_lifecycle_cannot_be_confused_with_three_check_smoke(self):
+        options = ("--installed-lifecycle", "--workspace-schema", "22")
+        record = self.lifecycle_record()
+        status, result = self.verify(record, *options)
+        self.assertEqual(status, 0)
+        self.assertEqual(result["scope"], "internal_macos_installed_lifecycle")
+        self.assertEqual(result["workspace_schema"], 22)
+        self.assertEqual(result["candidate_sha256"], self.digest)
+        self.assertEqual(result["outcomes"], dict.fromkeys(record["checks"], "pass"))
+        self.assertEqual(self.verify(record, "--workspace-schema", "22")[0], 2)
+        self.assertEqual(self.verify(record, "--installed-lifecycle")[0], 2)
+        self.assertEqual(self.verify(self.record(22), *options)[0], 2)
+
+    def test_installed_lifecycle_needs_observations_and_specific_evidence(self):
+        options = ("--installed-lifecycle", "--workspace-schema", "22")
+        for name in ("csv_import", "report_export", "recovery", "shutdown"):
+            with self.subTest(name=name):
+                record = self.lifecycle_record()
+                check = record["checks"][name]
+                check["outcome"] = "not_run"
+                check["observations"] = {}
+                check["evidence_ids"] = []
+                status, blocked = self.verify(record, *options)
+                self.assertEqual(status, 1)
+                self.assertEqual(blocked["decision"], "blocked")
+                check["outcome"] = "pass"
+                check["evidence_ids"] = [name]
+                self.assertEqual(self.verify(record, *options)[0], 2)
+
+        record = self.lifecycle_record()
+        record["checks"]["recovery"]["evidence_ids"] = ["shutdown"]
+        self.assertEqual(self.verify(record, *options)[0], 2)
+        record = self.lifecycle_record()
+        record["checks"]["installed_launch"]["observations"]["isolated_workspace"] = False
+        self.assertEqual(self.verify(record, *options)[0], 2)
