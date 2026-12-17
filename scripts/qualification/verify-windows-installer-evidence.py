@@ -1,8 +1,8 @@
 """Validate a redacted Windows installer handoff for W02 and W06.
 
 [INPUT]: Run with an explicit local DrishtiNet_0.1.0_x64-setup.exe path and
-  the matching WebView2 builder handoff. Older artifacts can supply the
-  artifact ID and SHA-256 as separate arguments.
+  the WebView2 builder handoff with matching installer size and digest.
+  Older artifacts can supply the artifact ID and SHA-256 separately.
 
   python3 scripts/qualification/verify-windows-installer-evidence.py \
     --installer /path/to/DrishtiNet_0.1.0_x64-setup.exe \
@@ -137,16 +137,20 @@ def matches(value: object, pattern: re.Pattern[str]) -> bool:
     return isinstance(value, str) and pattern.fullmatch(value) is not None
 
 
-def installer_digest(path: Path) -> str:
+def installer_digest(path: Path, *, expected_size: int | None = None) -> str:
     if path.name != INSTALLER_FILENAME:
         raise RecordError(f"--installer must name {INSTALLER_FILENAME}")
     digest = hashlib.sha256()
     try:
         if not path.is_file():
             raise RecordError("--installer must be a readable regular file")
+        size = 0
         with path.open("rb") as installer:
             for block in iter(lambda: installer.read(1024 * 1024), b""):
+                size += len(block)
                 digest.update(block)
+        if expected_size is not None and size != expected_size:
+            raise RecordError("builder handoff does not match the supplied installer size")
     except (OSError, ValueError) as error:
         if isinstance(error, RecordError):
             raise
@@ -154,7 +158,7 @@ def installer_digest(path: Path) -> str:
     return digest.hexdigest()
 
 
-def load_builder_handoff(path: Path) -> tuple[str, str, str]:
+def _read_builder_handoff(path: Path) -> tuple[str, str, str, int]:
     try:
         with path.open("rb") as source:
             content = source.read(MAX_RECORD_BYTES + 1)
@@ -179,7 +183,12 @@ def load_builder_handoff(path: Path) -> tuple[str, str, str]:
         or any(type(size) is not int or size < 2 for size in (installer["size_bytes"], handoff["webview2_input_size_bytes"]))
     ):
         raise RecordError("invalid exact offline WebView2 builder handoff")
-    return installer["sha256"].lower(), webview2["artifact_id"], webview2["sha256"].lower()
+    return installer["sha256"].lower(), webview2["artifact_id"], webview2["sha256"].lower(), installer["size_bytes"]
+
+
+def load_builder_handoff(path: Path) -> tuple[str, str, str]:
+    """Keep the three-field interface used by native build verification."""
+    return _read_builder_handoff(path)[:3]
 
 
 def validate_identity(record: dict[str, object], args: argparse.Namespace) -> None:
@@ -188,7 +197,7 @@ def validate_identity(record: dict[str, object], args: argparse.Namespace) -> No
     for field in ("expected_installer_sha256", "observed_installer_sha256"):
         if not matches(record[field], SHA256):
             raise RecordError(f"{field} must have 64 hexadecimal characters")
-    digest = installer_digest(args.installer)
+    digest = installer_digest(args.installer, expected_size=getattr(args, "webview2_setup_size", None))
     expected_builder_digest = getattr(args, "webview2_setup_sha256", None)
     if expected_builder_digest is not None and digest != expected_builder_digest:
         raise RecordError("builder handoff does not match the supplied installer")
@@ -334,7 +343,10 @@ def main() -> int:
 
     try:
         if args.webview2_handoff is not None:
-            args.webview2_setup_sha256, args.webview2_artifact_id, args.webview2_sha256 = load_builder_handoff(args.webview2_handoff)
+            (
+                args.webview2_setup_sha256, args.webview2_artifact_id,
+                args.webview2_sha256, args.webview2_setup_size,
+            ) = _read_builder_handoff(args.webview2_handoff)
         outcomes = validate_record(sys.stdin.buffer.read(MAX_RECORD_BYTES + 1), args)
     except (RecordError, OSError) as error:
         message = str(error) if isinstance(error, RecordError) else "could not read stdin"
