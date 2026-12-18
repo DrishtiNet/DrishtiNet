@@ -1,6 +1,6 @@
 # [INPUT]: Uses dependency manifests, lockfiles, per-job npm caches and repository fixtures.
 # [OUTPUT]: Reports regression tests, builds, offline install checks, and dependency findings.
-# [POS]: Runs source-level verification on hosted Ubuntu runners.
+# [POS]: Runs hosted Ubuntu source checks with separate Python audit environments.
 # [PROTOCOL]: Update this header on change, then check AGENTS.md
 name: Core verification
 
@@ -150,10 +150,11 @@ jobs:
             .github/workflows/core-verification.yml
       - name: Install scanner and audited dependencies in separate environments
         run: |
-          python -m venv "$RUNNER_TEMP/audit"
+          for environment in audit backend engine; do
+            python -m venv "$RUNNER_TEMP/$environment"
+            "$RUNNER_TEMP/$environment/bin/python" -m pip install 'pip==26.3.1'
+          done
           "$RUNNER_TEMP/audit/bin/python" -m pip install 'pip-audit==2.10.1'
-          python -m venv "$RUNNER_TEMP/backend"
-          python -m venv "$RUNNER_TEMP/engine"
           for environment in backend engine; do
             "$RUNNER_TEMP/$environment/bin/python" -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.15.0+cpu'
           done

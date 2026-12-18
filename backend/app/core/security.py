@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import bcrypt
-from jose import jwt
+import jwt
 from pydantic import BaseModel
 
 from app.config import get_settings
@@ -55,7 +55,11 @@ def make_token(sub: str, org_id: str, role: str, token_version: int = 0, minutes
 def decode_token(token: str) -> dict | None:
     try:
         settings = get_settings()
-        return jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
+        claims = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
+        # Local sessions have no audience or external access token to verify against.
+        if "aud" in claims or "at_hash" in claims:
+            return None
+        return claims
     except Exception:
         return None
 

@@ -2,6 +2,41 @@
 
 **L00 through L08 verified on the build host.** Primary desktop target is macOS Apple Silicon. Last verified release: none.
 
+## Issue #5: Python dependency audit (F04, open)
+
+The organization snapshot `a26e47f1cf644cd07709e4c865d7619ac3986253` has the same backend tree, frozen-engine inputs and Python audit job as [the December 15 source run](https://github.com/soumyachk101/DrishtiNet/actions/runs/49615744868/job/152797059060) at `1f8b39727d5f5bddc14a24b056ee927587676b7c`. That run used fresh CPython 3.12.13 environments and pip-audit 2.10.1 with `--path` for each environment’s site-packages. The scanner reported **50 backend rows and 47 engine rows**; repeated IDs count as separate rows. Both scans skipped Torch 2.15.0+cpu because that wheel was not available on PyPI.
+
+| Package and version | Backend rows | Engine rows | Distinct IDs |
+| --- | ---: | ---: | --- |
+| ecdsa 0.19.2 | 2 | 0 | PYSEC-2026-1325 |
+| filelock 4.2.4 | 30 | 30 | CVE-2026-144333, CVE-2026-144334, CVE-2026-144335, CVE-2026-144336, CVE-2026-144338, CVE-2026-144339, CVE-2026-144340, CVE-2026-144342, CVE-2026-144349, CVE-2026-144350, CVE-2026-144351, CVE-2026-144352, CVE-2026-144353, CVE-2026-144381, CVE-2026-144382, CVE-2026-144383, CVE-2026-144384, CVE-2026-144385, CVE-2026-144386, CVE-2026-144387, CVE-2026-144388, CVE-2026-144389, CVE-2026-144391, CVE-2026-144392, CVE-2026-144393, CVE-2026-144394, CVE-2026-144395, CVE-2026-144403, CVE-2026-144404, CVE-2026-144405 |
+| pip 25.0.1 | 12 | 12 | PYSEC-2026-1795, PYSEC-2026-1796, PYSEC-2026-196, PYSEC-2026-2875, PYSEC-2026-2876, PYSEC-2026-3721 |
+| python-jose 3.5.0 | 1 | 0 | PYSEC-2026-4298 |
+| setuptools 78.1.0 | 5 | 5 | GHSA-xmj3-9gf7-h52w, PYSEC-2025-49, PYSEC-2026-3447 |
+
+The candidate ports [the earlier session migration](https://github.com/soumyachk101/DrishtiNet/pull/104) at `aaf8859b1c4125444a46c1cfee7f65756c0a58eb`. PyJWT replaces python-jose for legacy browser sessions. HS256 and existing access/refresh claims stay in place. PyJWT rejects future issuance and the exact expiry second; check clock synchronization on multi-host deployments. The desktop does not gain a browser sign-in requirement.
+
+- **Historical verification, not organization CI:** The [December 12 audit](https://github.com/soumyachk101/DrishtiNet/actions/runs/49019206510/job/150776526490) used the candidate’s manifests and audit job. Pip 26.3.1, setuptools 84.2.1, backend filelock 4.5.2, engine filelock 4.3.1 and backend PyJWT 2.15.1 resolved. Both scans found zero issues in the packages inspected; the same Torch exclusion applied. The [backend job](https://github.com/soumyachk101/DrishtiNet/actions/runs/49019206510/job/150776526569) passed across 100 modules, including `test_legacy_session_tokens.py`. Its [Windows check](https://github.com/soumyachk101/DrishtiNet/actions/runs/49019206540/job/150776526175) failed at the old Torch probe. The organization already uses `torch.backends.cuda.is_built()`; that difference is not a passing rerun.
+
+### Organization verification for #5
+
+The later baseline is [main at b920184](https://github.com/DrishtiNet/DrishtiNet/commit/b920184a7b0d102c067b38b499c82ff0223b513f). Dependency resolution and scanner findings vary across runs. Keep these counts separate from the historical source run.
+
+The [baseline Python job](https://github.com/DrishtiNet/DrishtiNet/actions/runs/50066073548/job/154349040933) reported 20 backend findings across four packages and 17 engine findings across two. These totals include repeated advisory rows. The table lists each ID once per package.
+
+| Scope | Installed package | Advisory IDs |
+| --- | --- | --- |
+| Both | pip 25.0.1 | PYSEC-2026-1795, PYSEC-2026-1796, PYSEC-2026-196, PYSEC-2026-2875, PYSEC-2026-2876, PYSEC-2026-3721 |
+| Both | setuptools 78.1.0 | PYSEC-2025-49, PYSEC-2026-3447, GHSA-xmj3-9gf7-h52w |
+| Backend | ecdsa 0.19.2 | PYSEC-2026-1325 |
+| Backend | python-jose 3.5.0 | PYSEC-2026-4298 |
+
+The [#48 workflow](https://github.com/DrishtiNet/DrishtiNet/blob/cb64fcbb2982e7c4449b6ce8eb90705da00b9fbc/.github/workflows/core-verification.yml) creates separate scanner, backend and engine environments with pip 26.3.1. It installs the CPU wheel from the PyTorch index and runs pip-audit 2.10.1 on each environment's package directory. The [backend regression job](https://github.com/DrishtiNet/DrishtiNet/actions/runs/49655115599/job/152938231887) succeeded with 882 tests reported across 101 unittest runs.
+
+[PR #48](https://github.com/DrishtiNet/DrishtiNet/pull/48) at `cb64fcbb2982e7c4449b6ce8eb90705da00b9fbc` passed the [two Python audits](https://github.com/DrishtiNet/DrishtiNet/actions/runs/49655115599/job/152938231889) for scanned packages. Both scans skipped `torch==2.15.0+cpu` because PyPI lacked that version. The [Windows job](https://github.com/DrishtiNet/DrishtiNet/actions/runs/49655115540/job/152938231526) passed CPU model smoke and 27 native tests. With CPython 3.12.13, PyJWT 2.15.1 and `APP_ENV=development`, `python -B -m unittest backend/tests/test_legacy_session_tokens.py` passed all three tests with `backend` on the import path. [PR #49](https://github.com/DrishtiNet/DrishtiNet/pull/49) provides combined CI evidence only.
+
+Both audit passes used `pip-audit --path "$packages"` against the respective clean environment. The regression job ran `python -B -m unittest discover -s tests -p "${module##*/}" -q` once per module from `backend/`. The [Core run](https://github.com/DrishtiNet/DrishtiNet/actions/runs/49655115599) still failed the npm and RustSec jobs. Keep #5 open until the combined checks pass. The CPU wheel needs separate advisory coverage.
+
 ## Issue #56: GitHub-hosted Linux offline npm verification
 
 The [baseline Core verification run](https://github.com/soumyachk101/DrishtiNet/actions/runs/48257294938) at `37627a8e0f9fc569e97a8eac4a3d6da21f6cc863` failed on Ubuntu before the renderer and website tests. Both jobs exited with code 2 at the archive verification step: `npm-lock-cache: Run on the native macOS or Windows build target`. This was a host-platform guard, not evidence of missing archives in that run.
@@ -11,6 +46,59 @@ The [baseline Core verification run](https://github.com/soumyachk101/DrishtiNet/
 - [PR Core verification](https://github.com/soumyachk101/DrishtiNet/actions/runs/48983370602), head `289c33eb59869ce9d0572cd830099e365d7df0aa`: renderer and website offline install, tests and builds passed, including renderer lint and the desktop-release build.
 - [Post-merge Core verification](https://github.com/soumyachk101/DrishtiNet/actions/runs/49602643169), main `d3273bdbb0213549929182d19c5b717187d3d0bb`: both clean offline installs, website tests/build, archive-verifier tests, and renderer tests, lint, browser build, and desktop-release build passed.
 - This verifies the Linux source-build path only. It does not clear the separate npm, RustSec or Python audit gates, prove a native installer build, or qualify an installed release.
+
+## Frontend dependency review for #4
+
+The organization baseline was `b920184a7b0d102c067b38b499c82ff0223b513f`. [PR #43](https://github.com/DrishtiNet/DrishtiNet/pull/43) at `4e941d1e868b1a92d8e55b568802fbb757b71b2f` updates only the frontend manifests relative to its base.
+
+Run `npm audit --audit-level=high --json` from the directory containing each frontend manifest and lockfile. The [baseline job](https://github.com/DrishtiNet/DrishtiNet/actions/runs/50066073548/job/154349041853) lists advisory IDs. Direct production dependency react-router-dom pulls in react-router. The other 14 affected packages are development dependencies, including direct dependencies postcss and vitest.
+
+| Lockfile | Audit result |
+| --- | --- |
+| Baseline | 16 affected packages, seven moderate, six high and three critical |
+| Baseline with only semver 6.3.2 | 15 affected packages, six moderate, six high and three critical |
+| [PR #43](https://github.com/DrishtiNet/DrishtiNet/pull/43) at `8f282d1e8927334e659271851bd2a5428929baa8` | One moderate finding on December 17 in Babel's transitive semver 6.3.1. The [December 15 audit](https://github.com/DrishtiNet/DrishtiNet/actions/runs/49655269619/job/152938777288) did not report it. |
+| PR #43 with only the semver record updated to 6.3.2 | Zero findings. Tested lockfile SHA-256 `c9a207c1c7bd7c42814042d944608dafba2e1a804a21974d43e912962d1d56e8`. [Advisory](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) |
+
+<details>
+
+<summary>Baseline npm advisory IDs by installed package</summary>
+
+| Package | Scope | Advisory IDs and inherited findings |
+| --- | --- | --- |
+| @vitest/mocker 2.1.9 | Development transitive | GHSA-82fw-gwwq-j7x9, GHSA-qxg6-89mg-rqv8 |
+| baseline-browser-mapping 2.10.42 | Development transitive | GHSA-w5vr-8v7q-w6rv |
+| browserslist 4.28.5 | Development transitive | GHSA-c83g-rgw3-j3cx, GHSA-73wf-gq98-2v4g |
+| esbuild 0.21.5 | Development transitive | GHSA-67mh-4wv8-2f99 |
+| nanoid 3.3.15 | Development transitive | GHSA-28wg-ghj8-5hjv, GHSA-2v37-7h3g-55p8 |
+| postcss 8.5.16 | Development direct | GHSA-fxqj-rqcc-2cmp, GHSA-r28c-9q8g-f849 |
+| postcss-selector-parser 6.1.4 | Development transitive | GHSA-rj75-hqrm-r3gf |
+| react-router 6.30.4 | Production transitive | GHSA-wrjc-x8rr-h8h6, GHSA-337j-9hxr-rhxg, GHSA-7m2v-44vx-v55w, GHSA-x8j4-g9rr-8j87 |
+| react-router-dom 6.30.4 | Production direct | GHSA-jjmj-jmhj-qwj2, via react-router |
+| semver 6.3.1 | Development transitive | GHSA-rfgr-cjwv-66j6 |
+| source-map-js 1.2.1 | Development transitive | GHSA-68fv-2mgg-jv7q |
+| tinypool 1.1.1 | Development transitive | GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr |
+| vite 5.4.21 | Development transitive | GHSA-4w7w-66w2-5vf9, GHSA-v6wh-96g9-6wx3, GHSA-698v-4r3x-3vcv, GHSA-r825-w8mm-5pxw, GHSA-587h-7wmj-h5pm, GHSA-9jrq-w75r-8gcw, GHSA-rq7h-c2jc-7f22, GHSA-fx2h-pf6j-xcff, GHSA-p4f5-76q4-ffq7, via esbuild |
+| vite-node 2.1.9 | Development transitive | via vite |
+| vitest 2.1.9 | Development direct | via @vitest/mocker, GHSA-5xrq-8626-4rwp, GHSA-82fw-gwwq-j7x9, via tinypool, via vite, via vite-node |
+| ws 8.21.0 | Development transitive | GHSA-37g9-w4hg-h9qr |
+
+</details>
+
+The [original dependency PRs](https://github.com/soumyachk101/DrishtiNet/pulls?q=is%3Apr+is%3Aclosed+sort%3Acreated-asc) 48–54 are closed. Their separate PostCSS, Router 6 and Vite changes did not cover all affected paths. The candidate uses Router 7.18.7 for browser navigation, Vite 6.4.6 for both builds and Vitest 4.1.12 for the existing test suite. Babel resolves semver 6.3.2 within its existing range. No audit threshold changed.
+
+On 2026-12-18, Node 22.22.3 and npm 10.9.8 produced these results in `frontend/`. Both build output directories were disposable.
+
+| Command | Result |
+| --- | --- |
+| `npm ci --ignore-scripts --include=dev --no-fund --no-audit --prefer-offline` | Installed 332 packages |
+| `npm audit --audit-level=high --json` | Zero findings at every severity |
+| `npm run lint` | TypeScript passed |
+| `npm run test -- --run --reporter=dot` | 663 tests passed across 57 files |
+| `npm run build -- --outDir "$out/browser"` | Browser build passed |
+| `npm run build -- --mode desktop-release --outDir "$out/desktop"` | Desktop renderer build passed |
+
+These results cover the frontend. The Python and RustSec gates remain independent.
 
 ## Phase 3 product qualification after PR #19
 
@@ -287,6 +375,24 @@ On 2026-12-05, branch `fix/issue-27` at `main` baseline `4d0db49e87470f7a2b688db
   - **Local signing & update trust:** `/usr/bin/security find-identity -v -p codesigning` reported **`0 valid identities found`**; `APPLE_*`, `TAURI_SIGNING_*`, and `INDEPENDENT_PUBLIC_ROOT` env vars are unset; no notarized/stapled schema-22 `.dmg`/`.app` (`/Applications/DrishtiNet.app`, `~/Applications/DrishtiNet.app`, `/private/tmp/drishtinet-phase3-native.40zXACjU` absent), no Ed25519 manifest trust root, and no compatible signed prior installer/paired rollback workspace exist locally.
   - **Dependency chain:** `#21` clean offline npm cache & schema-22 installer reproduction; `#22` physical two-Mac, BPF, camera, and OS notification qualification; `#23` `RUSTSEC-2026-0620` (`curve25519-dalek 4.1.3` via `spake2 0.4.0`) upstream approval and missing `cargo`; `#24` native Windows x64 host & WebView2/NSIS qualification (tester scope remains read-only); `#25`/`#26`/`#27`/`#29` external AI credentials/egress, DANIE independent cohort/custody, short-code trust anchor review, and signed pack roots/website publishing approvals (`REVIEWED_PUBLIC_RELEASES = []`); `#28` candidate SBOM reconciliation and dated legal/maintainer/model/publisher redistribution clearances.
 - **Required owner prerequisites before commercial beta or closing #30:** Complete mandatory security, candidate, distribution and legal gates for the approved release scope; explicitly qualify or exclude optional features and unsupported platforms without waiving applicable safety requirements. Provision an approved Developer ID Application identity + Apple notarization/stapling + independently authenticated Ed25519 manifest trust root, verify clean-target Gatekeeper/install/update/compatible-bundle rollback per `docs/L20_DISTRIBUTION.md` and `docs/L20_OFFLINE_UPDATE.md`, attach candidate-bound L19/L20/L21 evidence passing `scripts/pilot/pilot_readiness.py`, and record dated founder commercial-beta sign-off per `docs/L21_BETA_GATE.md`.
+
+## Rust dependency evidence for #3
+
+The [original #47 lockfile](https://github.com/DrishtiNet/DrishtiNet/commit/ae9150b4d8e3287f54f57ea41e722de5f35b196d) replaces the three yanked Serde entries. Its SPAKE2 0.4.0 dependency still selects curve25519-dalek 4.1.3. [RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620.html) identifies 5.1.0 as patched. The stable x64 compiler guard remains in place.
+
+Candidate `5f626d62642e774b3aa7110fec5c7708940ecff4` pins [spake2 0.5.0-pre.0](https://docs.rs/crate/spake2/0.5.0-pre.0) with getrandom. Its lockfile SHA-256 is `936aa4c222181e4396ec29aadc735271b7178321f13d043dec6059159036a446`. This is a prerelease dependency. Require explicit review of compatibility, maintenance and release risk before adoption.
+
+Local results on 2026-12-18 with Rust 1.95.0 on Apple Silicon used the candidate native sources, a disposable Cargo target and the existing schema-22 checkout. Run from the repository root.
+
+| Command | Observed result |
+| --- | --- |
+| `cargo audit --file frontend/src-tauri/Cargo.lock --json` | Zero vulnerabilities at advisory database `d1dd20eee77ca1ca60ed63d7bc9c0d1db691e284`. Warnings remain for chrono and proc-macro-error (unmaintained) and glib (unsound). No ignores or target filters. |
+| `cargo tree --locked --manifest-path frontend/src-tauri/Cargo.toml --target "$target" --features custom-protocol -i curve25519-dalek` | For aarch64-apple-darwin and x86_64-pc-windows-msvc, desktop → spake2 0.5.0-pre.0 → curve25519-dalek 5.1.0 |
+| `cargo test --locked --offline --manifest-path frontend/src-tauri/Cargo.toml -- --test-threads=1` | 497 passed, seven frozen-engine tests excluded from this run |
+| `cargo test --locked --offline --manifest-path "frontend/src-tauri/danie-$codec/Cargo.toml"` | pairing 12 passed, counter 4 passed, flow 6 passed |
+| `cargo build --offline --locked --manifest-path frontend/src-tauri/Cargo.toml --features custom-protocol` | macOS development build passed with warnings |
+
+A disposable Rust harness ran 32 repetitions of four exchanges between 0.4.0 and the proposed version using the public Ed25519Group API. Both role orders agreed with matching inputs. A different synthetic password or host identity produced unequal results. All 128 comparisons passed. This covers library compatibility only. Require native Windows CI and independent review of the pinned dependency. These results do not qualify a release.
 
 ## Phase 2 desktop experience after PR #18
 
