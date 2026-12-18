@@ -3,7 +3,7 @@
 > L2 | Parent: [Project map](../../GEMINI.md)
 
 - `Cargo.toml` and `Cargo.lock` declare and pin the native application dependencies. Test builds enable Tauri's mock runtime feature.
-- `build.rs` generates Tauri metadata and fixed command permissions. It requires stable Rust on x86_64 to keep SPAKE2's pinned dependency out of the affected AVX-512 path. For macOS it embeds bounded rollback policy bytes.
+- `build.rs` generates Tauri metadata and fixed command permissions. It enforces the stable Rust toolchain on x86_64. For macOS it embeds bounded rollback policy bytes.
 - `tauri.conf.json` selects the bundled React page, the macOS launcher beside the app executable, and the shared `sidecar/runtime/` resource destination.
 - `tauri.windows.conf.json` selects the current-user NSIS installer, embedded offline WebView2, and the Windows IPC origin. The app launches `sidecar/runtime/drishtinet-engine.exe` from its resource directory.
 - `capabilities/default.json` grants fixed provider status, workspace, native file, and monitoring operations to the local main window.
