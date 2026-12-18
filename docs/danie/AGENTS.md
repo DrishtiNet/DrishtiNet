@@ -2,6 +2,8 @@
 
 > L2 | Parent: [Documentation](../AGENTS.md)
 
+[`DANIE_15_1_NANO_IOS.md`](DANIE_15_1_NANO_IOS.md) records Apple provisioning, provider and MetricKit limits, denial cases and the physical-device worksheet.
+
 `UX_AND_PLATFORMS.md` records desktop IPC coverage, earlier injected-client fixtures and platform qualification limits.
 
 [`DANIE_15_1_NANO_CORE_REVIEW.md`](DANIE_15_1_NANO_CORE_REVIEW.md) defines the proposed counter scoring input, one-slot queue and measurement plan for N02.
