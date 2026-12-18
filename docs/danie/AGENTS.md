@@ -26,10 +26,14 @@
 
 [`DANIE_15_1_CRYPTO_BOUNDARIES.md`](DANIE_15_1_CRYPTO_BOUNDARIES.md) traces current credential custody, trust anchors, format readers, rotation and revocation across desktop, browser, peer and release boundaries.
 
+[`DANIE_15_1_ACCEPTANCE.md`](DANIE_15_1_ACCEPTANCE.md) maps the open workstreams to verified evidence, dependency blockers and the next acceptance step.
+
 [`DANIE_15_1_REPORT_CROSSWALK.md`](DANIE_15_1_REPORT_CROSSWALK.md) maps report-version identifiers to the schema-22 baseline and separates proposed work from verified behavior.
 
 [`DANIE_15_1_NANO_CONTRACT.md`](DANIE_15_1_NANO_CONTRACT.md) defines proposed Nano identity, consent, event and control admission, retention and revocation rules for local and enterprise use.
 
 [`DANIE_15_1_NANO_FIXTURES.json`](DANIE_15_1_NANO_FIXTURES.json) records synthetic acceptance and rejection cases for the Nano contract.
+
+[`DANIE_15_1_SPAKE2_DEPENDENCY_REVIEW.md`](DANIE_15_1_SPAKE2_DEPENDENCY_REVIEW.md) records the exact SPAKE2 candidate's provenance, compatibility evidence and open maintainer decision.
 
 [PROTOCOL]: Update this header on change, then check AGENTS.md
