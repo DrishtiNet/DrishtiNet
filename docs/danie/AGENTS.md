@@ -16,4 +16,8 @@
 
 [`DANIE_15_1_REPORT_CROSSWALK.md`](DANIE_15_1_REPORT_CROSSWALK.md) maps report-version identifiers to the schema-22 baseline and separates proposed work from verified behavior.
 
+[`DANIE_15_1_NANO_CONTRACT.md`](DANIE_15_1_NANO_CONTRACT.md) defines proposed Nano identity, consent, event and control admission, retention and revocation rules for local and enterprise use.
+
+[`DANIE_15_1_NANO_FIXTURES.json`](DANIE_15_1_NANO_FIXTURES.json) records synthetic acceptance and rejection cases for the Nano contract.
+
 [PROTOCOL]: Update this header on change, then check AGENTS.md

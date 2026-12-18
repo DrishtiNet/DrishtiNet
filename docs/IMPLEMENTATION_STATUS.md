@@ -1300,6 +1300,19 @@ Capture review, PCAP/PCAPNG metadata, flow CSV import, offline analysis and advi
 
 **Next actionable requirement.** Fix the backend incident continuation and expose scoped evidence for its saved reference. Bind native review to an approved actor and its committed receipt. Record the grant period with each authenticated counter before showing the first observation for that grant. QR and short-code presentation, verified peer reachability, native notification delivery, training and model changes each need their corresponding native operation. Two authorized Macs are required for the installed enrollment and first-observation journey. Windows installer qualification requires a Windows tester.
 
+## DANIE 15.1 Nano endpoint proposal
+
+[N01 #17](https://github.com/DrishtiNet/DrishtiNet/issues/17) · 2026-12-18 · Source baseline `b920184a7b0d102c067b38b499c82ff0223b513f` plus the local [contract](danie/DANIE_15_1_NANO_CONTRACT.md), [fixtures](danie/DANIE_15_1_NANO_FIXTURES.json) and [regression tests](../backend/tests/test_danie_nano_contract.py). Fixture SHA-256 `5c2ccf055274c1df723ec52967c79c6b4ed17cc14fed9a2cef04b6be8118b5f5`.
+
+| Command from repository root | Observed result |
+| --- | --- |
+| `(cd backend && .venv/bin/python -B -m unittest discover -s tests -p test_danie_nano_contract.py -v)` | 4 passed. All 22 rules have both outcomes across 208 examples. The tests check fixture references and rejection effects, size limits, counter and flow shapes and the signed 64-bit SQLite sequence boundary. |
+| `PYTHONPATH=backend backend/.venv/bin/python -B -m unittest backend/tests/test_danie_flows.py` | 7 passed for the existing flow codec, fixture source and intake. |
+| `cargo test --locked --offline --manifest-path frontend/src-tauri/danie-counter/Cargo.toml` | 4 passed for the standalone counter crate. |
+| `cargo test --locked --offline --manifest-path frontend/src-tauri/danie-flow/Cargo.toml` | 6 passed for the standalone flow crate. |
+
+**Qualification blocked.** The fixtures describe proposed policy decisions. Only the existing codecs and storage paths execute. Authentication assumptions do not establish enrollment, control authorization or protected offline storage. [C01 #8](https://github.com/DrishtiNet/DrishtiNet/issues/8) remains open. No Nano service or live capture ran.
+
 ## DANIE / ECRND — DN-*
 
 Revision + dirty state: `81daee5995203e759061bb87062ca795675e2e5a` on macOS 27.2.1 (26B131) arm64. Uncommitted additions include `execution-pack-danie/`, the qualification package, and this checkpoint. Python runner: `backend/.venv` CPython 3.12.13. This pack extends V8; it does not replace it.
