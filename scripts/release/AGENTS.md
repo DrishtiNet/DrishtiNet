@@ -6,7 +6,7 @@
 
 `assess_macos_app.sh` checks a mounted app's Apple Silicon executables, Developer ID team, bundle identifier, and nested signatures.
 
-`generate_sbom.py` creates an incomplete CycloneDX inventory from pinned dependencies and freeze metadata. It can incorporate locked Cargo license declarations and candidate-matched mounted app and outer installer records. It matches loose frozen Python notices to unique freeze RECORD entries and links a pinned PYZ inventory to the exact mounted engine and its versioned distribution source records.
+`generate_sbom.py` creates an incomplete CycloneDX inventory from pinned dependencies and freeze metadata. It can incorporate locked Cargo license declarations and candidate-matched mounted app and outer installer records. It reports missing, symlinked and mismatched model and preview files against the historical L20 inventory. It matches loose frozen Python notices to unique freeze RECORD entries and links a pinned PYZ inventory to the exact mounted engine and its versioned distribution source records.
 
 `inventory_macos_bundle.py` inventories relative paths and SHA-256 digests for file-level bundle reconciliation. `--dmg-root` inventories the verified mounted installer outside the app and recognizes the canonical Applications link.
 

@@ -39,6 +39,25 @@ The same mounted app contains the exact source baseline checkpoint and preview C
 
 The recipe explicitly names only the baseline checkpoint and benign CSV as project model and sample files. Historical `backend/ml/artifacts/` checkpoints, training datasets and other qualification fixtures have no declared inclusion. Reconcile any such file found in the candidate before approval. [PyInstaller spec](../packaging/engine/drishtinet_engine.spec) · [L15 model card](L15_MODEL_CARD.md#evaluation-and-promotion)
 
+### Checking the checkpoint and preview against the L20 record
+
+For [Q04 #39](https://github.com/DrishtiNet/DrishtiNet/issues/39), the [SBOM generator](../scripts/release/generate_sbom.py) reports `drishtinet:sbom:l20-checkpoint` and `drishtinet:sbom:l20-preview` in `metadata.properties` when given `--bundle-inventory`. Compare each result with the checkpoint and CSV rows above:
+
+- `matched`: a regular file at the exact frozen path has the recorded size and SHA-256.
+- `mismatched`: its size or digest differs. `symlink` records a link without crediting its target. `missing` means no record at that path, even if the same filename occurs elsewhere.
+
+A dependency-only inventory omits these comparisons. A match describes the supplied inventory, not a fresh mount or a grant of rights. Keep the SBOM incomplete and distribution blocked pending candidate review and owner approval.
+
+Against `a26e47f1cf644cd07709e4c865d7619ac3986253` on Linux x64 with CPython 3.12.16, the new test failed all four synthetic inventory cases before this change. With the patch, the following command reported `Ran 22 tests`, `OK`. No native candidate or owner sign-off was available.
+
+```sh
+python3 -B -m unittest backend/tests/test_l20_sbom_reconciliation.py backend/tests/test_l20_frozen_python_inventory.py -q
+```
+
+On 2026-12-18, the same 22 tests passed on Apple Silicon with the [#45 generator and fixtures](https://github.com/DrishtiNet/DrishtiNet/commit/eab68ad190decef5571bf1db2a0e77c6e76b4235). With the schema-22 engine built from `b920184a7b0d102c067b38b499c82ff0223b513f`, `shasum -a 256` and byte counts matched both records above in the source tree and frozen `_internal/` directory. The engine executable SHA-256 was `3a0a1a32e6945851c352b8c031218d2cdb5176c117de1120c70dd07c40bceae3`.
+
+A temporary harness passed ten comparisons through `_project_asset_summary`. For each file it tested a match, wrong digest, wrong size, symlink and missing entry while keeping the other file matched. This checks the frozen inputs and synthetic inventory decisions only. The final signed installer, complete component reconciliation and rights approvals remain outstanding.
+
 ### Wheel material in the internal engine
 
 The PYZ and collection records identify these installed distribution inputs and destinations. Versions are from the internal draft SBOM. Native extension mappings are above. [PYZ record](/private/tmp/drishtinet-l19-team.vEAUGU/pyinstaller/drishtinet_engine/PYZ-00.toc) · [Collection record](/private/tmp/drishtinet-l19-team.vEAUGU/pyinstaller/drishtinet_engine/COLLECT-00.toc) · [Internal draft SBOM](/private/tmp/drishtinet-l20-evidence.MuX0bN/internal-candidate.sbom.json)

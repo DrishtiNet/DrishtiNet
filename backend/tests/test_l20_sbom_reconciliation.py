@@ -1,6 +1,6 @@
 """
 [INPUT]: Synthetic Cargo metadata, mounted app and installer inventories, freeze RECORD and frozen Python inventory.
-[OUTPUT]: Verifies portable dependency evidence, candidate binding, declared licenses and exact Python references.
+[OUTPUT]: Verifies portable dependency evidence, candidate binding, model and preview fingerprints, declared licenses and exact Python references.
 [POS]: Exercises the release inventory reconciliation before any publication decision.
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -152,6 +152,40 @@ class ReconciliationTests(TestCase):
                 writer.writerow(record)
         return {"path": FROZEN_INTERNAL_PREFIX + notice_path, "type": "file",
                 "size_bytes": len(contents), "sha256": digest.hexdigest()}
+
+    def test_l20_project_asset_references_need_exact_mounted_records(self):
+        checkpoint = {
+            "path": FROZEN_INTERNAL_PREFIX + "ml_engine/checkpoints/baseline_weights.pt",
+            "type": "file", "size_bytes": 15_831_889,
+            "sha256": "6a28b54e756ed9201d14febd16e726bf1c93a4d298eca8af05549ead6df39d03",
+        }
+        preview = {
+            "path": FROZEN_INTERNAL_PREFIX + "test_data/benign_traffic.csv",
+            "type": "file", "size_bytes": 407_305,
+            "sha256": "af74aa58e8b660a6ab4a7ec6e923ff8f5e892ef8d37909386913f0dfdf3ec7a3",
+        }
+        packages = Path(self.enterContext(TemporaryDirectory()))
+        self._python_notice_fixture(packages)
+        for extra, expected in (
+            ([preview, checkpoint], ("matched", "matched")),
+            ([{**checkpoint, "size_bytes": 1}, {**preview, "sha256": "0" * 64}], ("mismatched", "mismatched")),
+            ([{**checkpoint, "path": "Contents/baseline_weights.pt"},
+              {"path": preview["path"], "type": "symlink", "target": "other.csv"}], ("missing", "symlink")),
+            ([checkpoint], ("matched", "missing")),
+        ):
+            with self.subTest(expected=expected):
+                bundle = {**self.payload, "entries": [*self.payload["entries"], *extra]}
+                bom = make_bom(self.digest, packages, bundle=bundle)
+                props = {item["name"]: item["value"] for item in bom["metadata"]["properties"]}
+                actual = props.get("drishtinet:sbom:l20-checkpoint"), props.get("drishtinet:sbom:l20-preview")
+                self.assertEqual(actual, expected)
+                self.assertEqual(bom["compositions"], [{"aggregate": "incomplete"}])
+                self.assertIn("model/data rights", props["drishtinet:sbom:pending-reconciliation"])
+
+        dependencies = make_bom(self.digest, packages)
+        self.assertFalse(any(
+            item["name"].startswith("drishtinet:sbom:l20-") for item in dependencies["metadata"]["properties"]
+        ))
 
     def test_loose_notice_match_links_frozen_file_to_declaring_distribution(self):
         with TemporaryDirectory() as directory:
