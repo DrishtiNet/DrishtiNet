@@ -288,6 +288,24 @@ On 2026-12-05, branch `fix/issue-27` at `main` baseline `4d0db49e87470f7a2b688db
   - **Dependency chain:** `#21` clean offline npm cache & schema-22 installer reproduction; `#22` physical two-Mac, BPF, camera, and OS notification qualification; `#23` `RUSTSEC-2026-0620` (`curve25519-dalek 4.1.3` via `spake2 0.4.0`) upstream approval and missing `cargo`; `#24` native Windows x64 host & WebView2/NSIS qualification (tester scope remains read-only); `#25`/`#26`/`#27`/`#29` external AI credentials/egress, DANIE independent cohort/custody, short-code trust anchor review, and signed pack roots/website publishing approvals (`REVIEWED_PUBLIC_RELEASES = []`); `#28` candidate SBOM reconciliation and dated legal/maintainer/model/publisher redistribution clearances.
 - **Required owner prerequisites before commercial beta or closing #30:** Complete mandatory security, candidate, distribution and legal gates for the approved release scope; explicitly qualify or exclude optional features and unsupported platforms without waiving applicable safety requirements. Provision an approved Developer ID Application identity + Apple notarization/stapling + independently authenticated Ed25519 manifest trust root, verify clean-target Gatekeeper/install/update/compatible-bundle rollback per `docs/L20_DISTRIBUTION.md` and `docs/L20_OFFLINE_UPDATE.md`, attach candidate-bound L19/L20/L21 evidence passing `scripts/pilot/pilot_readiness.py`, and record dated founder commercial-beta sign-off per `docs/L21_BETA_GATE.md`.
 
+## Rust dependency evidence for #3
+
+The [original #47 lockfile](https://github.com/DrishtiNet/DrishtiNet/commit/ae9150b4d8e3287f54f57ea41e722de5f35b196d) replaces the three yanked Serde entries. Its SPAKE2 0.4.0 dependency still selects curve25519-dalek 4.1.3. [RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620.html) identifies 5.1.0 as patched. The stable x64 compiler guard remains in place.
+
+Candidate `5f626d62642e774b3aa7110fec5c7708940ecff4` pins [spake2 0.5.0-pre.0](https://docs.rs/crate/spake2/0.5.0-pre.0) with getrandom. Its lockfile SHA-256 is `936aa4c222181e4396ec29aadc735271b7178321f13d043dec6059159036a446`. This is a prerelease dependency. Require explicit review of compatibility, maintenance and release risk before adoption.
+
+Local results on 2026-12-18 with Rust 1.95.0 on Apple Silicon used the candidate native sources, a disposable Cargo target and the existing schema-22 checkout. Run from the repository root.
+
+| Command | Observed result |
+| --- | --- |
+| `cargo audit --file frontend/src-tauri/Cargo.lock --json` | Zero vulnerabilities at advisory database `d1dd20eee77ca1ca60ed63d7bc9c0d1db691e284`. Warnings remain for chrono and proc-macro-error (unmaintained) and glib (unsound). No ignores or target filters. |
+| `cargo tree --locked --manifest-path frontend/src-tauri/Cargo.toml --target "$target" --features custom-protocol -i curve25519-dalek` | For aarch64-apple-darwin and x86_64-pc-windows-msvc, desktop → spake2 0.5.0-pre.0 → curve25519-dalek 5.1.0 |
+| `cargo test --locked --offline --manifest-path frontend/src-tauri/Cargo.toml -- --test-threads=1` | 497 passed, seven frozen-engine tests excluded from this run |
+| `cargo test --locked --offline --manifest-path "frontend/src-tauri/danie-$codec/Cargo.toml"` | pairing 12 passed, counter 4 passed, flow 6 passed |
+| `cargo build --offline --locked --manifest-path frontend/src-tauri/Cargo.toml --features custom-protocol` | macOS development build passed with warnings |
+
+A disposable Rust harness ran 32 repetitions of four exchanges between 0.4.0 and the proposed version using the public Ed25519Group API. Both role orders agreed with matching inputs. A different synthetic password or host identity produced unequal results. All 128 comparisons passed. This covers library compatibility only. Require native Windows CI and independent review of the pinned dependency. These results do not qualify a release.
+
 ## Phase 2 desktop experience after PR #18
 
 Branch `codex/premium-desktop-experience` started clean at merged PR #18 `1f8374b0c99a1b5e3c017362933cdc8e55880f9b`, tree `8736ff983a24c7b23953b6ce27bc1bc14e313a19`, workspace schema 22. PR #17 is outside this phase. The verified prior software record is 871 backend, 647 renderer, 499 native and 22 standalone wire tests. The [platform matrix](FEATURE_PARITY_MATRIX.md), [native API](DANIE_BACKEND_API.md), [provider privacy rules](AI_PROVIDER_ARCHITECTURE.md) and original 18 workstreams constrain the renderer changes. Phase 2 implementation and verification ran on the local build host.

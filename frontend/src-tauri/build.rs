@@ -190,14 +190,13 @@ fn require_stable_x64() {
     if env::var("CARGO_CFG_TARGET_ARCH").as_deref() != Ok("x86_64") {
         return;
     }
-    // SPAKE2 0.4 still selects dalek 4.1.3. Its affected AVX-512 path requires nightly.
     let compiler = env::var_os("RUSTC").expect("Cargo did not identify the Rust compiler");
     let version = Command::new(compiler).arg("--version").output().expect("cannot identify rustc");
     let release = std::str::from_utf8(&version.stdout).ok()
         .and_then(|version| version.split_whitespace().nth(1));
     assert!(
         version.status.success() && release.is_some_and(|version| !version.contains('-')),
-        "DrishtiNet x86_64 requires stable Rust while SPAKE2 selects curve25519-dalek 4 (RUSTSEC-2026-0620)"
+        "DrishtiNet x86_64 requires a stable Rust compiler"
     );
 }
 
