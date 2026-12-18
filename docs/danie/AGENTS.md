@@ -4,6 +4,8 @@
 
 `UX_AND_PLATFORMS.md` records desktop IPC coverage, earlier injected-client fixtures and platform qualification limits.
 
+[`DANIE_15_1_NANO_CORE_REVIEW.md`](DANIE_15_1_NANO_CORE_REVIEW.md) defines the proposed counter scoring input, one-slot queue and measurement plan for N02.
+
 `RESEARCH_AND_CLAIMS.md` records independent cohort collection, labeling and holdout custody, the offline counter protocol, matched synthetic flow cohorts, CPU forecast exposure comparisons and publisher dataset compatibility.
 
 `MANUSCRIPT_DRAFT.md` ties the cutoff-bound monitoring research question and methods to measured synthetic intake, causal evaluation, prior work and deployment limits.
