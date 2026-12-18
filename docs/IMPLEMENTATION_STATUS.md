@@ -2,19 +2,6 @@
 
 **L00 through L08 verified on the build host.** Primary desktop target is macOS Apple Silicon. Last verified release: none.
 
-## DANIE 15.1 Nano endpoint proposal
-
-[N01 #17](https://github.com/DrishtiNet/DrishtiNet/issues/17) · 2026-12-18 · Source baseline `b920184a7b0d102c067b38b499c82ff0223b513f` plus the local [contract](danie/DANIE_15_1_NANO_CONTRACT.md), [fixtures](danie/DANIE_15_1_NANO_FIXTURES.json) and [regression tests](../backend/tests/test_danie_nano_contract.py). Fixture SHA-256 `5c2ccf055274c1df723ec52967c79c6b4ed17cc14fed9a2cef04b6be8118b5f5`.
-
-| Command from repository root | Observed result |
-| --- | --- |
-| `(cd backend && .venv/bin/python -B -m unittest discover -s tests -p test_danie_nano_contract.py -v)` | 4 passed. All 22 rules have both outcomes across 208 examples. The tests check fixture references and rejection effects, size limits, counter and flow shapes and the signed 64-bit SQLite sequence boundary. |
-| `PYTHONPATH=backend backend/.venv/bin/python -B -m unittest backend/tests/test_danie_flows.py` | 7 passed for the existing flow codec, fixture source and intake. |
-| `cargo test --locked --offline --manifest-path frontend/src-tauri/danie-counter/Cargo.toml` | 4 passed for the standalone counter crate. |
-| `cargo test --locked --offline --manifest-path frontend/src-tauri/danie-flow/Cargo.toml` | 6 passed for the standalone flow crate. |
-
-**Qualification blocked.** The fixtures describe proposed policy decisions. Only the existing codecs and storage paths execute. Authentication assumptions do not establish enrollment, control authorization or protected offline storage. [C01 #8](https://github.com/DrishtiNet/DrishtiNet/issues/8) remains open. No Nano service or live capture ran.
-
 ## Issue #56: GitHub-hosted Linux offline npm verification
 
 The [baseline Core verification run](https://github.com/soumyachk101/DrishtiNet/actions/runs/48257294938) at `37627a8e0f9fc569e97a8eac4a3d6da21f6cc863` failed on Ubuntu before the renderer and website tests. Both jobs exited with code 2 at the archive verification step: `npm-lock-cache: Run on the native macOS or Windows build target`. This was a host-platform guard, not evidence of missing archives in that run.
@@ -1224,6 +1211,19 @@ Capture review, PCAP/PCAPNG metadata, flow CSV import, offline analysis and advi
 | Renderer layout and keyboard interaction | `node frontend/src/desktop/rendererVisualCheck.cjs` with Chromium and WebKit | 14 destinations × 6 widths × 2 appearances × 2 browsers. All 336 combinations passed using synthetic IPC. The selected incident displayed denied native delivery and returned to its inbox row. [Screenshots and browser setup](danie/renderer-v10/AGENTS.md) |
 
 **Next actionable requirement.** Fix the backend incident continuation and expose scoped evidence for its saved reference. Bind native review to an approved actor and its committed receipt. Record the grant period with each authenticated counter before showing the first observation for that grant. QR and short-code presentation, verified peer reachability, native notification delivery, training and model changes each need their corresponding native operation. Two authorized Macs are required for the installed enrollment and first-observation journey. Windows installer qualification requires a Windows tester.
+
+## DANIE 15.1 Nano endpoint proposal
+
+[N01 #17](https://github.com/DrishtiNet/DrishtiNet/issues/17) · 2026-12-18 · Source baseline `b920184a7b0d102c067b38b499c82ff0223b513f` plus the local [contract](danie/DANIE_15_1_NANO_CONTRACT.md), [fixtures](danie/DANIE_15_1_NANO_FIXTURES.json) and [regression tests](../backend/tests/test_danie_nano_contract.py). Fixture SHA-256 `5c2ccf055274c1df723ec52967c79c6b4ed17cc14fed9a2cef04b6be8118b5f5`.
+
+| Command from repository root | Observed result |
+| --- | --- |
+| `(cd backend && .venv/bin/python -B -m unittest discover -s tests -p test_danie_nano_contract.py -v)` | 4 passed. All 22 rules have both outcomes across 208 examples. The tests check fixture references and rejection effects, size limits, counter and flow shapes and the signed 64-bit SQLite sequence boundary. |
+| `PYTHONPATH=backend backend/.venv/bin/python -B -m unittest backend/tests/test_danie_flows.py` | 7 passed for the existing flow codec, fixture source and intake. |
+| `cargo test --locked --offline --manifest-path frontend/src-tauri/danie-counter/Cargo.toml` | 4 passed for the standalone counter crate. |
+| `cargo test --locked --offline --manifest-path frontend/src-tauri/danie-flow/Cargo.toml` | 6 passed for the standalone flow crate. |
+
+**Qualification blocked.** The fixtures describe proposed policy decisions. Only the existing codecs and storage paths execute. Authentication assumptions do not establish enrollment, control authorization or protected offline storage. [C01 #8](https://github.com/DrishtiNet/DrishtiNet/issues/8) remains open. No Nano service or live capture ran.
 
 ## DANIE / ECRND — DN-*
 
