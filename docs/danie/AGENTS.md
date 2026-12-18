@@ -34,4 +34,6 @@
 
 [`DANIE_15_1_NANO_FIXTURES.json`](DANIE_15_1_NANO_FIXTURES.json) records synthetic acceptance and rejection cases for the Nano contract.
 
+[`DANIE_15_1_SPAKE2_DEPENDENCY_REVIEW.md`](DANIE_15_1_SPAKE2_DEPENDENCY_REVIEW.md) records the exact SPAKE2 candidate's provenance, compatibility evidence and open maintainer decision.
+
 [PROTOCOL]: Update this header on change, then check AGENTS.md
