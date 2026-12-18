@@ -10,6 +10,10 @@
 
 `INVENTION_DISCLOSURE_DRAFT.md` records the implemented authorization, availability and atomic publication mechanisms and the provenance records pending professional review.
 
+[`DANIE_15_1_NANO_ANDROID.md`](DANIE_15_1_NANO_ANDROID.md) defines managed profile scope, VPN consent, execution limits and the Android qualification procedure.
+
+[`DANIE_15_1_NANO_ANDROID_FIXTURES.json`](DANIE_15_1_NANO_ANDROID_FIXTURES.json) records synthetic opt-in, isolation, withdrawal, counter and saturation cases for N12.
+
 [`renderer-v10/`](renderer-v10/AGENTS.md) records visual checks of the built desktop renderer using disposable synthetic IPC.
 
 [`DANIE_15_1_REPORT_CROSSWALK.md`](DANIE_15_1_REPORT_CROSSWALK.md) maps report-version identifiers to the schema-22 baseline and separates proposed work from verified behavior.
