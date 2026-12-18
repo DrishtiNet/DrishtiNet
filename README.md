@@ -138,10 +138,10 @@ py -3.12 -m venv .venv-build
 .\.venv-build\Scripts\python.exe -m pip install -r .\packaging\engine\requirements-build.txt
 npm.cmd --prefix frontend ci --include=dev
 $outputDir = Join-Path $env:TEMP ("drishtinet-tester-" + [guid]::NewGuid())
-.\scripts\installer\build-internal-windows.ps1 -PythonBuilder .\.venv-build\Scripts\python.exe -OutputDirectory $outputDir
+.\scripts\installer\build-internal-windows.ps1 -PythonBuilder .\.venv-build\Scripts\python.exe -OutputDirectory $outputDir -PrivateHandoff
 ```
 
-The builder targets a current-user NSIS installer and writes `SHA256.txt` and `WEBVIEW2-HANDOFF.json` alongside it. Use the [Windows tester checklist](docs/MASTER.md#accept-the-windows-installer) for the native install, first launch and clean-machine checks.
+Use Git on PATH and a private, local, unsynced temporary directory. Keep the current-user NSIS installer, `SHA256.txt`, `WEBVIEW2-HANDOFF.json` and `SOURCE-COMMIT.txt` together. Record any local source changes separately. Follow the [Windows tester checklist](docs/MASTER.md#accept-the-windows-installer) before installation.
 
 </details>
 

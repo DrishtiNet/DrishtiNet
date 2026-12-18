@@ -1,6 +1,6 @@
 # DrishtiNet local-first desktop
 
-Apple Silicon has an internal installer with recorded build-host results. Windows x64 has a four-command tester interface and a recorded unsigned build from before the repository move. Clean-machine qualification remains pending. Distribution approval is pending. [Implementation status and evidence](IMPLEMENTATION_STATUS.md) · [Distribution gate](L20_DISTRIBUTION.md)
+Apple Silicon has an internal installer with recorded build-host results. Windows x64 has a four-command tester interface and [hosted build evidence](#windows-x64-build-evidence) from both repositories. Clean-machine qualification and distribution approval remain pending. [Implementation status and evidence](IMPLEMENTATION_STATUS.md) · [Distribution gate](L20_DISTRIBUTION.md)
 
 ## How a workspace read works
 
@@ -33,10 +33,14 @@ On the primary Mac, open **Incidents** or **Notification status** for the persis
 
 [F06 #2](https://github.com/DrishtiNet/DrishtiNet/issues/2) tracks two different checks:
 
-- **Build host, original repository.** The [failed run](https://github.com/soumyachk101/DrishtiNet/actions/runs/48257294855/job/148142069118) installed `torch==2.15.0+cpu` from the CPU index on CPython 3.12.13. The subsequent `torch.cuda.is_built()` call raised `AttributeError`. [PR #101](https://github.com/soumyachk101/DrishtiNet/pull/101) corrected the check to `torch.backends.cuda.is_built()` and fixed subsequent packaging failures.
+- **Build host, DrishtiNet/DrishtiNet.** The [organization build at `b920184`](IMPLEMENTATION_STATUS.md#windows-x64-tester-foundation) passed. [Run 50066073481](https://github.com/DrishtiNet/DrishtiNet/actions/runs/50066073481) retained receipts only. Its receipts identify a different installer from the historical build below. Keep each build's checksum and WebView2 handoff together.
 - **Clean Windows x64, standard user: BLOCKED.** No authorized clean host or retained setup executable is available for this record. The [acceptance procedure](#accept-the-windows-installer) needs the executable, its checksum and the matching WebView2 handoff from the same build.
 
-At `73d03378c8b4cc0f560e2ed65cfa6e06feb097c4`, the [original main job](https://github.com/soumyachk101/DrishtiNet/actions/runs/49615525048/job/152796303028) verified 336/336 npm archive records, installed the locked frontend offline, ran the Windows renderer fixture, passed the frozen CPU model smoke and built the unsigned NSIS setup. The checksum and offline WebView2 handoff matched. All 27 native Rust/IPC tests passed; the candidate-bound CycloneDX inventory was **incomplete**.
+### Original repository build history
+
+The [failed run](https://github.com/soumyachk101/DrishtiNet/actions/runs/48257294855/job/148142069118) installed `torch==2.15.0+cpu` from the CPU index on CPython 3.12.13. The subsequent `torch.cuda.is_built()` call raised `AttributeError`. [PR #101](https://github.com/soumyachk101/DrishtiNet/pull/101) corrected the check to `torch.backends.cuda.is_built()` and fixed subsequent packaging failures.
+
+At `73d03378c8b4cc0f560e2ed65cfa6e06feb097c4`, the [original main job](https://github.com/soumyachk101/DrishtiNet/actions/runs/49615525048/job/152796303028) verified 336/336 npm archive records, installed the locked frontend offline, ran the Windows renderer fixture, passed the frozen CPU model smoke and built the unsigned NSIS setup. The checksum and offline WebView2 handoff matched. All 27 native Rust/IPC tests passed. The candidate-bound CycloneDX inventory was **incomplete**.
 
 | Object | SHA-256 |
 | --- | --- |
@@ -57,25 +61,33 @@ Use **64-bit PowerShell in a native Windows x64 Visual Studio developer shell** 
 - A dedicated native x64 CPython 3.12.13 virtual environment with the PyTorch `2.15.0+cpu` wheel and the pinned packaging requirements. Use the Windows quick start to prepare `.venv-build`. The freeze takes the CPU checkpoint and bundled sample from the checkout. [Windows quick start](../README.md#build-the-windows-x64-tester) · [Python requirements](../packaging/engine/requirements-build.txt) · [Engine packaging spec](../packaging/engine/drishtinet_engine.spec) · [Checkpoint](../backend/ml_engine/checkpoints/baseline_weights.pt) · [Sample](../backend/test_data/benign_traffic.csv)
 - Build-time access to the Tauri NSIS tools and offline WebView2 installer, or populated caches. Use a new output directory under an existing parent. [Build instructions](../scripts/installer/AGENTS.md#windows-x64-tester) · [Windows installer configuration](../frontend/src-tauri/tauri.windows.conf.json)
 
-From the checkout root, record the full source commit and run the builder. Include any local changes packaged with that commit in the build record.
+For a private tester build, put Git on PATH and choose a new directory under an existing private local parent outside the checkout and any synced folders. Restrict access to authorized participants. From the checkout root, run the builder with the source held fixed.
 
 ```powershell
-git rev-parse HEAD
-$outputDir = Join-Path $env:TEMP ("drishtinet-tester-" + [guid]::NewGuid())
-.\scripts\installer\build-internal-windows.ps1 -PythonBuilder .\.venv-build\Scripts\python.exe -OutputDirectory $outputDir
+.\scripts\installer\build-internal-windows.ps1 -PythonBuilder .\.venv-build\Scripts\python.exe -OutputDirectory C:\private\tester-01 -PrivateHandoff
 ```
 
-On success the builder has frozen and staged the engine, run its model smoke, built the current-user NSIS installer and checked its header. The output directory contains **`DrishtiNet_0.1.0_x64-setup.exe`**, **`SHA256.txt`** and **`WEBVIEW2-HANDOFF.json`**. The handoff links the setup digest to the exact offline WebView2 input selected in the generated NSIS script. Use its `webview2.artifact_id` and `webview2.sha256` in the Windows evidence record. Supply the unchanged handoff to the evidence validator with `--webview2-handoff` to match it against the supplied setup executable. The builder record proves which input it hashed. Actual offline installation still needs the native test below. [Build script](../scripts/installer/build-internal-windows.ps1) · [Windows evidence validator](../scripts/qualification/verify-windows-installer-evidence.py)
+The [builder](../scripts/installer/build-internal-windows.ps1) runs the staged engine's model smoke, builds the current-user NSIS installer and checks its header. The default output contains `DrishtiNet_0.1.0_x64-setup.exe`, `SHA256.txt` and `WEBVIEW2-HANDOFF.json`. The JSON links the setup to the exact offline WebView2 input from the generated NSIS script. `-PrivateHandoff` checks the recorded setup name, size and digest, then includes `SOURCE-COMMIT.txt` in the same directory move.
+
+A missing parent, existing destination, UNC path or mapped network drive blocks the private handoff. Missing Git, an unreadable or changed HEAD, failed smoke, missing setup or failed receipt check stops the build before that move. Never use scratch files or merge outputs. Resolve the blocker and retry with a fresh path.
+
+Keep the four files together. Record the full commit, any packaged local changes, expected workspace schema and builder's setup SHA-256 separately for the tester. HEAD alone cannot identify uncommitted changes. Each rebuild needs its own record, even at the same commit. Keep GitHub uploads limited to receipts.
 
 ## Accept the Windows installer
 
-**All seven checks and the uninstall below need a tester on clean Windows x64.** Use a disposable standard-user profile with no previous DrishtiNet workspace and no separate development runtimes. The candidate is built to supply its own Python engine and offline WebView2 installer. Copy the setup executable, checksum and unchanged `WEBVIEW2-HANDOFF.json` to one directory. From that directory, run these commands and compare the full digest with both the builder's record and `SHA256.txt`. Stop on a mismatch. Disconnect off-host networking before installation and retain loopback through the uninstall. Record how you isolated the machine. [Windows evidence record](IMPLEMENTATION_STATUS.md#windows-x64-tester-foundation)
+**All seven checks and the uninstall below need an authorized clean Windows x64 machine.** Use a disposable standard-user profile with no previous DrishtiNet workspace and no separate development runtimes. Deny off-host networking and retain loopback through uninstall. Record how you isolated the machine. Transfer the complete four-file directory unchanged via approved offline media. From that directory, independently hash the received setup before running it.
 
 ```powershell
-(Get-FileHash .\DrishtiNet_0.1.0_x64-setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+$setup = Get-Item -LiteralPath .\DrishtiNet_0.1.0_x64-setup.exe
+(Get-FileHash -LiteralPath $setup.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+$setup.Length
 Get-Content .\SHA256.txt
+Get-Content .\SOURCE-COMMIT.txt
+(Get-Content .\WEBVIEW2-HANDOFF.json -Raw | ConvertFrom-Json).installer
 Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber, OSArchitecture
 ```
+
+Match the full SHA-256 against the separate builder record, `SHA256.txt` and JSON `installer.sha256`. Match the filename and byte count to the JSON and the commit to the builder record. If the host, authorization, record, schema or any file is missing, unreadable or inconsistent, **stop before install** and record the blocker. Never substitute hosted receipts. [Windows evidence record](IMPLEMENTATION_STATUS.md#windows-x64-tester-foundation)
 
 | Check | What to do and record |
 | --- | --- |
@@ -92,6 +104,8 @@ Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNum
 Separate Windows qualification still needs evidence for least-privilege ACLs and file admission, second-launch activation, child cleanup after interruption, and interrupted SQLite publication. Keep those results distinct from normal quit and reopen. [Pending native qualification](IMPLEMENTATION_STATUS.md#windows-x64-tester-foundation)
 
 ### What to hand back
+
+Use `SOURCE-COMMIT.txt` for `source_commit` and the unchanged JSON's `webview2.artifact_id` and `webview2.sha256` for the offline input. On the review host, supply the same setup to the [validator](../scripts/qualification/verify-windows-installer-evidence.py) with `--installer`, its JSON with `--webview2-handoff`, the expected workspace schema number with `--workspace-schema` and the redacted record on standard input.
 
 Use one record per installer digest. Include the builder's full source commit and any packaged changes, installer filename, expected and observed SHA-256, Windows edition/version/build and architecture, UTC run time, and network isolation method. For each checklist row and the uninstall, record **Pass**, **Fail**, **Blocked** or **Not run**, the observed result, and any redacted error. If setup fails, record the failing step and leave subsequent checks unrun.
 

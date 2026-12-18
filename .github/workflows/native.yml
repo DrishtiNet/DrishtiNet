@@ -324,12 +324,16 @@ jobs:
           CARGO_NET_OFFLINE: 'true'
           npm_config_offline: 'true'
         run: |
-          .\scripts\installer\build-internal-windows.ps1 -PythonBuilder $env:BUILDER_PYTHON -OutputDirectory "$env:NATIVE_WORK\candidate"
+          .\scripts\installer\build-internal-windows.ps1 -PythonBuilder $env:BUILDER_PYTHON -OutputDirectory "$env:NATIVE_WORK\candidate" -PrivateHandoff
       - name: Verify unsigned setup checksum and exact WebView2 builder handoff
         id: windows_candidate
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $setup = "$env:NATIVE_WORK\candidate\DrishtiNet_0.1.0_x64-setup.exe"
+          $source = "$env:NATIVE_WORK\candidate\SOURCE-COMMIT.txt"
+          if ([IO.File]::ReadAllText($source) -cne "$env:GITHUB_SHA`n") {
+            throw 'Windows handoff source does not match the checked-out workflow revision.'
+          }
           if ((Get-AuthenticodeSignature -LiteralPath $setup).Status -ne 'NotSigned') {
             throw 'Expected the unsigned internal NSIS setup executable.'
           }
@@ -351,7 +355,7 @@ jobs:
           print(digest)
           '@ | & $env:BUILDER_PYTHON -I -B - $setup
           "sha256=$digest" >> $env:GITHUB_OUTPUT
-          Copy-Item -LiteralPath "$env:NATIVE_WORK\candidate\SHA256.txt", "$env:NATIVE_WORK\candidate\WEBVIEW2-HANDOFF.json" -Destination "$env:NATIVE_WORK\receipts"
+          Copy-Item -LiteralPath "$env:NATIVE_WORK\candidate\SHA256.txt", "$env:NATIVE_WORK\candidate\WEBVIEW2-HANDOFF.json", $source -Destination "$env:NATIVE_WORK\receipts"
       - name: Run native release Rust tests and IPC contracts
         working-directory: frontend/src-tauri
         run: cargo test --offline --locked --release --target x86_64-pc-windows-msvc --features custom-protocol -- --test-threads=1
@@ -367,7 +371,6 @@ jobs:
           & $env:BUILDER_PYTHON -I -B scripts/release/generate_sbom.py `
             --artifact-sha256 $env:CANDIDATE_SHA256 --python-site-packages $site `
             --cargo-metadata $metadata > "$env:NATIVE_WORK\receipts\SBOM.cdx.json"
-          $env:GITHUB_SHA > "$env:NATIVE_WORK\receipts\SOURCE-COMMIT.txt"
       - name: Upload Windows x64 build-host receipts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

@@ -158,7 +158,15 @@ for internal qualification. Developer ID and notarization belong to release qual
 .\scripts\installer\build-internal-windows.ps1 C:\build-venv\Scripts\python.exe C:\artifacts\drishtinet-l09
 ```
 
-The Windows script writes `DrishtiNet_0.1.0_x64-setup.exe` and `SHA256.txt` to the new output directory. Installation, first launch, existing-workspace reopen, duplicate activation, and job teardown need native Windows qualification. The tester exposes workspace inventory, graph and diagnostics reads.
+The default output contains `DrishtiNet_0.1.0_x64-setup.exe`, `SHA256.txt` and `WEBVIEW2-HANDOFF.json`. For a [private tester handoff](../../docs/MASTER.md#build-the-windows-x64-tester), use a new directory under an existing access-restricted local parent outside the checkout.
+
+```powershell
+.\scripts\installer\build-internal-windows.ps1 -PythonBuilder C:\build-venv\Scripts\python.exe -OutputDirectory C:\private\tester-01 -PrivateHandoff
+```
+
+`-PrivateHandoff` requires Git on PATH and rejects UNC paths and mapped network drives. It reads the checkout's full HEAD commit before the build and checks it again after the WebView2 helper succeeds. It adds `SOURCE-COMMIT.txt` to the same staging directory only if the commit is unchanged and the receipt matches the setup name, SHA-256 and size. A failed check stops publication. The final directory move refuses existing destinations. Record any packaged local changes separately.
+
+Installation, first launch, existing-workspace reopen, duplicate activation, and job teardown need native Windows qualification. The tester exposes workspace inventory, graph and diagnostics reads.
 
 ### Windows npm preflight (#60)
 
