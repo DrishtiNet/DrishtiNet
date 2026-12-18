@@ -2155,4 +2155,15 @@ The internal candidate is `/private/tmp/drishtinet-l19-team.vEAUGU/DrishtiNet_0.
 
 The [tester handoff](MASTER.md#accept-the-windows-installer) covers source builds and seven clean-machine Windows checks. At handoff, the macOS desktop-release renderer build, six desktop shell tests, and three backend tests using a substituted Windows lease passed again. The testing team owns the native installer results for the published source revision.
 
-- **Pending native qualification.** Build the Windows x64 NSIS artifact and record its hash. On clean Windows x64, verify offline installation, workspace creation and reopen, least-privilege ACLs and Windows file admission, duplicate launch, and process cleanup on quit and interruption. Test SQLite publication under interruption. Monitoring, recovery, backup, forecasts, provider dispatch, and release qualification remain outside the current Windows tester scope.
+**Organization build for [#2](https://github.com/DrishtiNet/DrishtiNet/issues/2).** The hosted Windows x64 [build job](https://github.com/DrishtiNet/DrishtiNet/actions/runs/50066073481/job/154349036731) succeeded in [run 50066073481](https://github.com/DrishtiNet/DrishtiNet/actions/runs/50066073481) at `main` commit `b920184a7b0d102c067b38b499c82ff0223b513f`. The [original repository receipts](MASTER.md#original-repository-build-history) cover an earlier build.
+
+| Object | Published SHA-256 |
+| --- | --- |
+| `DrishtiNet_0.1.0_x64-setup.exe` (448300015 bytes) | `eedfe1f5ac303e76924825bbcf4afc48b761b8315043cbef24bc30739a975624` |
+| [Receipts ZIP](https://github.com/DrishtiNet/DrishtiNet/actions/runs/50066073481/artifacts/17125870941) (expires 2026-12-20 14:10 UTC) | `264b1af4691ce5d6a95c619bc05e0174ea8bc208209856c250b5121e91a73ee4` |
+
+On 2026-12-18 the downloaded receipts ZIP matched its published SHA-256. `SOURCE-COMMIT.txt` matched the build commit. `SHA256.txt` and `WEBVIEW2-HANDOFF.json` agreed on the installer name and digest. The handoff supplied the byte count. `python3 -B -m unittest backend/tests/test_windows_webview2_handoff.py` passed seven synthetic tests.
+
+The receipts ZIP did not retain the executable. The installer digest has not been independently recomputed. SBOM qualification and distribution approval remain open.
+
+- **Pending native qualification.** Obtain the installer, checksum and matching WebView2 handoff from the same build. Recompute the installer SHA-256 before [offline acceptance](MASTER.md#accept-the-windows-installer). On clean Windows x64 as a standard user, verify installation, first launch and workspace creation, Inventory, Graph, Diagnostics, shutdown and engine cleanup, reopen and uninstall. Separately verify least-privilege ACLs, Windows file admission, duplicate launch, process cleanup after interruption and SQLite publication under interruption. Monitoring, recovery, backup, forecasts, provider dispatch, and release qualification remain outside the current Windows tester scope.

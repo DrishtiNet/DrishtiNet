@@ -1,12 +1,13 @@
-# [INPUT]: Uses the first matching Windows x64 build tools on PATH, a prepared CPython venv, and locked frontend and Rust sources.
-# [OUTPUT]: Writes the verified DrishtiNet NSIS setup executable, its SHA-256 and the offline WebView2 input record.
+# [INPUT]: Uses Windows x64 build tools on PATH, a prepared CPython venv and locked sources. Private handoffs also require Git.
+# [OUTPUT]: Writes the NSIS setup, SHA-256 and offline WebView2 record together. -PrivateHandoff adds SOURCE-COMMIT.txt.
 # [POS]: Freezes the Windows engine and runs its smoke check from the staged runtime before Tauri bundles the tester installer.
 # [PROTOCOL]: Update this header on change, then check AGENTS.md
 
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)] [string] $PythonBuilder,
-    [Parameter(Mandatory = $true, Position = 1)] [string] $OutputDirectory
+    [Parameter(Mandatory = $true, Position = 1)] [string] $OutputDirectory,
+    [switch] $PrivateHandoff
 )
 
 $ErrorActionPreference = 'Stop'
@@ -55,6 +56,17 @@ $output = $output.TrimEnd('\', '/')
 $outputParent = [IO.Path]::GetDirectoryName($output)
 if (-not [IO.Directory]::Exists($outputParent)) {
     throw 'The output parent directory must exist.'
+}
+if ($PrivateHandoff) {
+    if ($output.StartsWith('\\') -or [IO.DriveInfo]::new([IO.Path]::GetPathRoot($output)).DriveType -eq 'Network') {
+        throw 'Choose a private local output directory for the tester handoff.'
+    }
+    $git = (Get-Command 'git.exe' -CommandType Application -TotalCount 1).Source
+    $revisionArgs = @('-C', $repoRoot, 'rev-parse', '--verify', 'HEAD^{commit}')
+    $sourceCommit = Invoke-Native $git $revisionArgs
+    if ($sourceCommit -isnot [string] -or $sourceCommit -notmatch '^[0-9a-f]{40}$') {
+        throw 'The private handoff requires a full Git commit ID from the build checkout.'
+    }
 }
 
 if ($env:VSCMD_ARG_TGT_ARCH -ne 'x64' -or -not $env:VCToolsInstallDir -or
@@ -217,10 +229,24 @@ try {
     $webviewHandoff = Join-Path $artifacts 'WEBVIEW2-HANDOFF.json'
     Invoke-Native $python @('-I', '-B', (Join-Path $PSScriptRoot 'windows_webview2_handoff.py'),
         '--script', $nsisScript, '--installer', $copy, '--output', $webviewHandoff)
+    if ($PrivateHandoff) {
+        $receipt = Get-Content -LiteralPath $webviewHandoff -Raw | ConvertFrom-Json
+        if ($receipt.installer.filename -cne $installerName -or $receipt.installer.sha256 -ne $hash -or
+            $receipt.installer.size_bytes -ne (Get-Item -LiteralPath $copy).Length) {
+            throw 'The offline WebView2 handoff does not match the staged setup executable.'
+        }
+        if ((Invoke-Native $git $revisionArgs) -ne $sourceCommit) {
+            throw 'The source commit changed during the build. Start a new private handoff.'
+        }
+        [IO.File]::WriteAllText((Join-Path $artifacts 'SOURCE-COMMIT.txt'), "$sourceCommit`n")
+    }
     [IO.Directory]::Move($artifacts, $output)
     Write-Output (Join-Path $output $installerName)
     Write-Output (Join-Path $output 'SHA256.txt')
     Write-Output (Join-Path $output 'WEBVIEW2-HANDOFF.json')
+    if ($PrivateHandoff) {
+        Write-Output (Join-Path $output 'SOURCE-COMMIT.txt')
+    }
     Write-Output "$hash  $installerName"
 } finally {
     $env:PYINSTALLER_CONFIG_DIR = $previousPyInstallerConfig
