@@ -48,6 +48,14 @@ The three checks above only cover launch, schema readiness and reopen. For an is
 
 Use `not_run` for unattempted cases. The result scope is `internal_macos_installed_lifecycle`. This checks the record against the verified app and DMG; it does not perform the actions, establish a clean host, or qualify signing or two-device operation. Keep the exact source commit, toolchains, executable hashes and build provenance with the evidence index. Do not substitute the historical L19 installer digest for the new build.
 
+### Build-host exercise on 2026-12-18
+
+At `b920184a7b0d102c067b38b499c82ff0223b513f` on Apple Silicon, a fresh CPython 3.12.13 environment installed `packaging/engine/requirements-build.txt`. The command `uv pip check` accepted 51 packages. In a fresh destination, `python -I -B -m PyInstaller --distpath "$DIST" --workpath "$WORK" packaging/engine/drishtinet_engine.spec` produced engine SHA-256 `3a0a1a32e6945851c352b8c031218d2cdb5176c117de1120c70dd07c40bceae3`. The engine passed `--model-smoke` on CPU.
+
+A disposable supervisor harness started that engine with separate inherited tokens for two launches. Both reported offline schema 22 and rejected an incorrect bearer with HTTP 401. The first launch imported the 500-row fixture below (SHA-256 `f28bb7bd7401a2637239c5a0482a21148060490f03a1257007a951014fa10b65`). The HTML report omitted the source filename and first row. After `--backup-export`, a wrong ephemeral key returned 11 from `--backup-recover` and published no copy. The correct key restored a separate copy. The stored forecast ID, status and result matched in that copy and on primary reopen. Both listeners closed after the harness sent SIGTERM.
+
+With the [#50 verifier and tests](https://github.com/DrishtiNet/DrishtiNet/commit/107591f06662d8eb92b3fa252d2d6b04343bc5e6), `python3 -B -m unittest backend/tests/test_internal_candidate_verifier.py -q` passed four tests. The exercise covered the engine and synthetic records. It supplies no new DMG, signed installation, Keychain, native cancellation, ordinary GUI quit or clean-host evidence.
+
 ## Prepare the clean target and disposable fixture
 
 1. Use an Apple Silicon Mac or a clean macOS VM on Apple Silicon. Start from a fresh OS install or pristine snapshot with a disposable local macOS account, no prior DrishtiNet install or workspace, and no separately installed Python, Node, Rust, or Docker. Leave Xcode, Command Line Tools, and package managers uninstalled. Record the OS build, hardware or VM, and tool inventory. An OS-supplied command or developer-tool stub is distinct from an installed interpreter or toolchain. Do not invoke stubs that prompt to install developer tools.
