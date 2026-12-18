@@ -80,7 +80,7 @@
 
 `test_danie_holdout_review.py` exercises the external counter preflight using disposable synthetic fixtures. It checks review pins, exact input binding, distinct references, chronology, unseen devices and redacted CLI output.
 
-`test_internal_candidate_verifier.py` ties disposable artifact files to schema-scoped readiness, launch and reopen claims. It checks compatibility with historical v10 evidence and preserves blocked state for missing installed evidence.
+`test_internal_candidate_verifier.py` ties disposable artifact files to schema-scoped readiness, launch and reopen claims. It checks historical v10 compatibility, distinct lifecycle scope, missing observations and shared-only evidence.
 
 `test_endpoint_rotation_proof.py` checks dual signatures, expiration and exact binding to the active endpoint and workspace.
 

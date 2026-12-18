@@ -10,7 +10,7 @@
 
 `verify-live-flow-evidence.py` validates a redacted M02/M05/M06 BPF evidence record from stdin against the expected candidate ID, artifact SHA-256, target OS and architecture. Its module docstring defines the four required outcomes, evidence references and exit statuses.
 
-`verify-v10-candidate.py` checks the builder app and internal DMG against their inventories. It evaluates readiness, installed launch and reopen against the externally supplied build schema. Its historical default remains schema 10.
+`verify-v10-candidate.py` checks the builder app and internal DMG against their inventories. It evaluates readiness, installed launch and reopen against the externally supplied build schema. Its historical default remains schema 10. With `--installed-lifecycle`, it also checks isolated import, export, recovery and shutdown evidence and requires an explicit schema.
 
 `verify-endpoint-pairing-evidence.py` validates eight redacted P05 cases against the exact installer digest and distinct Mac aliases supplied by the reviewer.
 

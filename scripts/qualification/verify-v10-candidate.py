@@ -2,7 +2,7 @@
 
 [INPUT]: Uses the builder app, DMG, SHA256.txt, BUNDLE-INVENTORY.json and a
 redacted stdin record. Reuses the release inventory and artifact readers.
-[OUTPUT]: Emits verified digests and schema-scoped readiness, launch and reopen outcomes for maintainer review.
+[OUTPUT]: Emits verified digests and schema-scoped smoke or installed lifecycle outcomes for maintainer review.
 [POS]: Binds L09 internal smoke to the candidate before release qualification.
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -45,11 +45,13 @@ HISTORICAL_SCHEMA = 10
 MAX_WORKSPACE_SCHEMA = 2**31 - 1
 
 
-def required_observations(workspace_schema: int) -> dict[str, dict[str, bool | int]]:
+def required_observations(
+    workspace_schema: int, *, installed_lifecycle: bool = False,
+) -> dict[str, dict[str, bool | int]]:
     if type(workspace_schema) is not int or not 1 <= workspace_schema <= MAX_WORKSPACE_SCHEMA:
         raise RecordError("workspace schema must be a positive SQLite user_version")
     readiness = "schema_v10_readiness" if workspace_schema == HISTORICAL_SCHEMA else "schema_readiness"
-    return {
+    checks: dict[str, dict[str, bool | int]] = {
         readiness: {"authenticated_ready": True, "workspace_schema": workspace_schema},
         "installed_launch": {"installed_app_matches_inventory": True, "workspace_ready": True},
         "reopen": {
@@ -59,6 +61,20 @@ def required_observations(workspace_schema: int) -> dict[str, dict[str, bool | i
             "workspace_schema": workspace_schema,
         },
     }
+    if installed_lifecycle:
+        checks["installed_launch"].update(isolated_workspace=True, account_free=True, off_host_network_denied=True)
+        checks["csv_import"] = {"cancel_left_state_unchanged": True, "fixture_forecast_saved": True}
+        checks["report_export"] = {
+            "cancel_wrote_nothing": True, "offline_report_matches_forecast": True, "raw_inputs_omitted": True,
+        }
+        checks["recovery"] = {
+            "separate_copy_matches_backup": True, "live_workspace_retained": True, "denial_published_nothing": True,
+        }
+        checks["reopen"]["saved_forecast_retained"] = True
+        checks["shutdown"] = {
+            "owned_processes_exited": True, "engine_listener_closed": True, "activation_socket_closed": True,
+        }
+    return checks
 
 
 def load_json(raw: bytes, label: str) -> object:
@@ -127,7 +143,7 @@ def verify_artifacts(app: Path, dmg: Path) -> tuple[str, str]:
 
 
 def validate_record(
-    raw: bytes, candidate_sha256: str, *, workspace_schema: int = HISTORICAL_SCHEMA,
+    raw: bytes, candidate_sha256: str, *, workspace_schema: int = HISTORICAL_SCHEMA, installed_lifecycle: bool = False,
 ) -> tuple[str, dict[str, str]]:
     if len(raw) > MAX_RECORD_BYTES:
         raise RecordError("record exceeds 64 KiB")
@@ -149,7 +165,7 @@ def validate_record(
     if not isinstance(target_os, str) or not TARGET_OS.fullmatch(target_os):
         raise RecordError("target_os must be a macOS release and build token")
 
-    observations_by_check = required_observations(workspace_schema)
+    observations_by_check = required_observations(workspace_schema, installed_lifecycle=installed_lifecycle)
     checks = require_object(record["checks"], tuple(observations_by_check), "checks")
     outcomes = {}
     references = {}
@@ -189,13 +205,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     parser.add_argument("--app", required=True, type=Path)
     parser.add_argument("--dmg", required=True, type=Path)
-    parser.add_argument("--workspace-schema", type=int, default=HISTORICAL_SCHEMA,
-                        help="expected workspace schema from the candidate build, defaults to the historical schema 10")
+    parser.add_argument("--workspace-schema", type=int, help="expected build schema (legacy smoke defaults to 10)")
+    parser.add_argument("--installed-lifecycle", action="store_true",
+                        help="also require isolated CSV import, report export, recovery and shutdown evidence")
     args = parser.parse_args()
     try:
+        if args.workspace_schema is None:
+            if args.installed_lifecycle:
+                raise RecordError("--installed-lifecycle requires an explicit --workspace-schema")
+            args.workspace_schema = HISTORICAL_SCHEMA
         record = sys.stdin.buffer.read(MAX_RECORD_BYTES + 1)
         candidate_sha256, tar_sha256 = verify_artifacts(args.app, args.dmg)
-        target_os, outcomes = validate_record(record, candidate_sha256, workspace_schema=args.workspace_schema)
+        target_os, outcomes = validate_record(
+            record, candidate_sha256, workspace_schema=args.workspace_schema, installed_lifecycle=args.installed_lifecycle,
+        )
     except (ManifestError, RecordError, OSError) as error:
         message = str(error)
         if isinstance(error, OSError):
@@ -204,9 +227,10 @@ def main() -> int:
         return 2
 
     eligible = all(outcome == "pass" for outcome in outcomes.values())
-    historical = args.workspace_schema == HISTORICAL_SCHEMA
+    historical = args.workspace_schema == HISTORICAL_SCHEMA and not args.installed_lifecycle
+    scope = "internal_macos_v10" if historical else "internal_macos"
     print(json.dumps({
-        "scope": "internal_macos_v10" if historical else "internal_macos",
+        "scope": "internal_macos_installed_lifecycle" if args.installed_lifecycle else scope,
         **({} if historical else {"workspace_schema": args.workspace_schema}),
         "decision": "eligible_for_maintainer_review" if eligible else "blocked",
         "candidate_sha256": candidate_sha256,
