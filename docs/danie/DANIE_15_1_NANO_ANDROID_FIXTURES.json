@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "contract": "DANIE_15_1_NANO_CONTRACT.md",
+  "base": "DANIE_15_1_NANO_FIXTURES.json",
+  "guide": "DANIE_15_1_NANO_ANDROID.md",
+  "status": "Synthetic N12 decisions only. Android and portable core qualification blocked on #17, #20 and authorized hardware. No VPN, collection, storage or scoring implementation.",
+  "protocol": "[PROTOCOL]: Update this header on change, then check AGENTS.md",
+  "interpretation": {
+    "setup": "Start fresh. Expand the named N01 scenario from base with its own mode, common state, grants and request. Apply android_defaults under android, then the matching source overrides, then given. Dotted paths replace fields. Arrays replace lists. Null removes a field.",
+    "scope": "Profile labels are synthetic installation scopes outside the wire. Require an active managed installation, matching profile, isolated source, current N01 authority and permitted execution. Apply transition inputs before deciding the operation. A personal request never changes work authority.",
+    "measurement": "Only view offers the two synthetic snapshots. Read neither before authority checks. Values are cumulative unsigned counts in field order. A missing, negative, decreasing or inseparable value makes the whole delta unknown. Subtract start from end only when continuous. No flow data exists.",
+    "effects": "Apply N01 decision defaults, then effect_defaults, then expected.effects. Counts describe this operation only. A transient frame stays local. Unknown yields no evidence. A queue rejection concerns the incoming record only. Reasons are fixture labels."
+  },
+  "android_defaults": {
+    "api_level": 34,
+    "target_sdk": 34,
+    "management": "profile_owner",
+    "installation": "work.example",
+    "requested_profile": "work.example",
+    "profile_state": "active",
+    "policy_allows": true,
+    "source_isolated": true,
+    "visible": true,
+    "execution_allowed": true,
+    "power_save": false,
+    "restart": false
+  },
+  "sources": {
+    "view": {
+      "os.flow": false,
+      "android.source": "synthetic_interface",
+      "measurement.continuous": true,
+      "measurement.fields": ["rx_packets", "tx_packets", "rx_bytes", "tx_bytes"],
+      "measurement.start_ms": 1700000094000,
+      "measurement.end_ms": 1700000099000,
+      "measurement.start": [10, 5, 800, 400],
+      "measurement.end": [12, 6, 960, 480]
+    },
+    "flow_read": {
+      "os.counter": false,
+      "os.flow": false,
+      "android.source": "vpn_permission_only",
+      "android.vpn": "unprepared"
+    },
+    "queue": {
+      "os.flow": false,
+      "android.source": "synthetic_capacity_only",
+      "state.queued": 2,
+      "remaining_records": 0,
+      "remaining_bytes": 1024,
+      "incoming_bytes": 512,
+      "expired_records": 0
+    }
+  },
+  "effect_defaults": {
+    "unauthorized_reads": 0,
+    "personal_reads": 0,
+    "counter_snapshots_read": 0,
+    "flow_frames_examined": 0,
+    "flow_frames_emitted": 0,
+    "counter_frames": 0,
+    "measurement": "unknown",
+    "vpn_established": false,
+    "scores": 0,
+    "publications": 0,
+    "new_records": 0,
+    "receipts": 0,
+    "event_advance": false,
+    "control_advance": false,
+    "dispatch": false,
+    "retries": 0
+  },
+  "cases": [
+    {
+      "id": "explicit-opt-in",
+      "rule": "N01-GRANT",
+      "scenario": "view",
+      "given": {"state.grants": ["lc"], "grants.lc.native_approval": true},
+      "expected": {
+        "decision": "accept", "reason": "native_counter_approval",
+        "effects": {"status": "counter_only", "counter_snapshots_read": 2, "measurement": "measured", "delta": [2, 1, 160, 80], "counter_frames": 1, "discard_after_use": true}
+      }
+    },
+    {
+      "id": "device-owner-policy-only",
+      "rule": "N01-GRANT",
+      "scenario": "view",
+      "given": {"android.management": "device_owner", "android.installation": "managed.example", "android.requested_profile": "managed.example", "state.grants": []},
+      "expected": {"decision": "reject", "reason": "no_collection_consent", "effects": {"status": "unavailable"}}
+    },
+    {
+      "id": "permission-denied",
+      "rule": "N01-SCOPE",
+      "scenario": "view",
+      "given": {"os.counter": false},
+      "expected": {"decision": "reject", "reason": "os_permission_denied", "effects": {"status": "unavailable"}}
+    },
+    {
+      "id": "vpn-prompt-denied",
+      "rule": "N01-DEGRADED",
+      "scenario": "flow_read",
+      "given": {"android.vpn": "denied"},
+      "expected": {"decision": "reject", "reason": "no_independent_counter_authority", "effects": {"status": "unavailable"}}
+    },
+    {
+      "id": "revoked-vpn",
+      "rule": "N01-REVOKE",
+      "scenario": "flow_read",
+      "given": {"android.vpn": "onRevoke", "state.source": "retired", "state.revoked": ["lf"], "state.uncommitted_window": true},
+      "expected": {
+        "decision": "reject", "reason": "source_retired",
+        "effects": {"status": "retired", "source_fenced": true, "retired": ["lf"], "open_descriptors": 0, "pending_sends": 0, "uncommitted_windows": 0, "queued": 0}
+      }
+    },
+    {
+      "id": "managed-profile-removed",
+      "rule": "N01-REVOKE",
+      "scenario": "view",
+      "given": {"android.profile_state": "removed", "state.uncommitted_window": true},
+      "expected": {
+        "decision": "reject", "reason": "profile_removed",
+        "effects": {"status": "retired", "binding_retired": true, "source_fenced": true, "retired": ["lc"], "uncommitted_windows": 0, "pending_sends": 0, "queued": 0, "fresh_enrollment_required": true, "remote_deletion_confirmed": false}
+      }
+    },
+    {
+      "id": "unrelated-personal-profile",
+      "rule": "N01-SCOPE",
+      "scenario": "view",
+      "given": {"android.requested_profile": "personal.example"},
+      "expected": {"decision": "reject", "reason": "profile_mismatch", "effects": {"work_session_unchanged": true}}
+    },
+    {
+      "id": "mixed-interface",
+      "rule": "N01-SCOPE",
+      "scenario": "view",
+      "given": {"android.source_isolated": false},
+      "expected": {"decision": "reject", "reason": "profile_scope_unproven", "effects": {"status": "unavailable"}}
+    },
+    {
+      "id": "restart",
+      "rule": "N01-SCOPE",
+      "scenario": "view",
+      "given": {"android.restart": true, "request.session_id": "new-session.example", "state.uncommitted_window": true},
+      "expected": {
+        "decision": "reject", "reason": "source_session_mismatch",
+        "effects": {"status": "unavailable", "source_fenced": true, "uncommitted_windows": 0, "purge_before_read": true, "fresh_authority_required": true, "baseline_discarded": true}
+      }
+    },
+    {
+      "id": "expired-before-read",
+      "rule": "N01-EXPIRY",
+      "scenario": "view",
+      "given": {"now_ms": 1700000200000},
+      "expected": {"decision": "reject", "reason": "grant_expired", "effects": {"source_fenced": true, "pending_sends": 0, "uncommitted_windows": 0, "queued": 0}}
+    },
+    {
+      "id": "unavailable-counters",
+      "rule": "N01-DEGRADED",
+      "scenario": "view",
+      "given": {"measurement.end": [12, 6, -1, 480], "measurement.available": false},
+      "expected": {"decision": "reject", "reason": "measurement_unavailable", "effects": {"counter_snapshots_read": 2, "measurement": "unknown", "counter_frames": 0, "report_gap": true}}
+    },
+    {
+      "id": "counter-reset",
+      "rule": "N01-DEGRADED",
+      "scenario": "view",
+      "given": {"measurement.end": [1, 6, 80, 480], "measurement.continuous": false},
+      "expected": {"decision": "reject", "reason": "measurement_unavailable", "effects": {"counter_snapshots_read": 2, "baseline_discarded": true, "report_gap": true}}
+    },
+    {
+      "id": "inseparable-control",
+      "rule": "N01-DEGRADED",
+      "scenario": "view",
+      "given": {"measurement.control_traffic": "unavailable"},
+      "expected": {"decision": "reject", "reason": "control_traffic_inseparable", "effects": {"counter_snapshots_read": 2, "report_gap": true}}
+    },
+    {
+      "id": "measured-idle",
+      "rule": "N01-COUNTER",
+      "scenario": "view",
+      "given": {"measurement.end": [10, 5, 800, 400]},
+      "expected": {"decision": "accept", "reason": "measured_idle_interval", "effects": {"status": "counter_only", "counter_snapshots_read": 2, "measurement": "measured", "delta": [0, 0, 0, 0], "counter_frames": 1, "discard_after_use": true}}
+    },
+    {
+      "id": "queue-saturation",
+      "rule": "N01-OFFLINE",
+      "scenario": "queue",
+      "given": {"remaining_records": 0},
+      "expected": {"decision": "reject", "reason": "queue_full", "effects": {"queued": 2, "discard_pending": true, "report_gap": true, "evicted": 0}}
+    },
+    {
+      "id": "foreground-start-blocked",
+      "rule": "N01-SCOPE",
+      "scenario": "view",
+      "given": {"android.execution_allowed": false},
+      "expected": {"decision": "reject", "reason": "execution_blocked", "effects": {"status": "unavailable", "source_fenced": true}}
+    },
+    {
+      "id": "battery-saving-restriction",
+      "rule": "N01-DEGRADED",
+      "scenario": "view",
+      "given": {"android.power_save": true, "state.uncommitted_window": true},
+      "expected": {"decision": "reject", "reason": "power_save_pause", "effects": {"status": "unavailable", "source_fenced": true, "uncommitted_windows": 0, "report_gap": true, "automatic_resume": false}}
+    }
+  ]
+}
