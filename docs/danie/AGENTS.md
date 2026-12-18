@@ -6,6 +6,8 @@
 
 `RESEARCH_AND_CLAIMS.md` records independent cohort collection, labeling and holdout custody, the offline counter protocol, matched synthetic flow cohorts, CPU forecast exposure comparisons and publisher dataset compatibility.
 
+[`DANIE_15_1_RECOVERY_FEASIBILITY.md`](DANIE_15_1_RECOVERY_FEASIBILITY.md) compares discovery and GATT limits with operator-authorized recovery and replay requirements.
+
 `MANUSCRIPT_DRAFT.md` ties the cutoff-bound monitoring research question and methods to measured synthetic intake, causal evaluation, prior work and deployment limits.
 
 `INVENTION_DISCLOSURE_DRAFT.md` records the implemented authorization, availability and atomic publication mechanisms and the provenance records pending professional review.
