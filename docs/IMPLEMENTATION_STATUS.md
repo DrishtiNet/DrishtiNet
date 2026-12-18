@@ -17,7 +17,25 @@ The organization snapshot `a26e47f1cf644cd07709e4c865d7619ac3986253` has the sam
 The candidate ports [the earlier session migration](https://github.com/soumyachk101/DrishtiNet/pull/104) at `aaf8859b1c4125444a46c1cfee7f65756c0a58eb`. PyJWT replaces python-jose for legacy browser sessions. HS256 and existing access/refresh claims stay in place. PyJWT rejects future issuance and the exact expiry second; check clock synchronization on multi-host deployments. The desktop does not gain a browser sign-in requirement.
 
 - **Historical verification, not organization CI:** The [December 12 audit](https://github.com/soumyachk101/DrishtiNet/actions/runs/49019206510/job/150776526490) used the candidate’s manifests and audit job. Pip 26.3.1, setuptools 84.2.1, backend filelock 4.5.2, engine filelock 4.3.1 and backend PyJWT 2.15.1 resolved. Both scans found zero issues in the packages inspected; the same Torch exclusion applied. The [backend job](https://github.com/soumyachk101/DrishtiNet/actions/runs/49019206510/job/150776526569) passed across 100 modules, including `test_legacy_session_tokens.py`. Its [Windows check](https://github.com/soumyachk101/DrishtiNet/actions/runs/49019206540/job/150776526175) failed at the old Torch probe. The organization already uses `torch.backends.cuda.is_built()`; that difference is not a passing rerun.
-- **Open:** Rerun Core verification on this exact change, including both unfiltered audits and the fresh-interpreter backend loop. Rerun the native frozen-engine and installer checks. No local or historical result substitutes for green organization CI or qualifies a release.
+
+### Organization verification for #5
+
+The later baseline is [main at b920184](https://github.com/DrishtiNet/DrishtiNet/commit/b920184a7b0d102c067b38b499c82ff0223b513f). Dependency resolution and scanner findings vary across runs. Keep these counts separate from the historical source run.
+
+The [baseline Python job](https://github.com/DrishtiNet/DrishtiNet/actions/runs/50066073548/job/154349040933) reported 20 backend findings across four packages and 17 engine findings across two. These totals include repeated advisory rows. The table lists each ID once per package.
+
+| Scope | Installed package | Advisory IDs |
+| --- | --- | --- |
+| Both | pip 25.0.1 | PYSEC-2026-1795, PYSEC-2026-1796, PYSEC-2026-196, PYSEC-2026-2875, PYSEC-2026-2876, PYSEC-2026-3721 |
+| Both | setuptools 78.1.0 | PYSEC-2025-49, PYSEC-2026-3447, GHSA-xmj3-9gf7-h52w |
+| Backend | ecdsa 0.19.2 | PYSEC-2026-1325 |
+| Backend | python-jose 3.5.0 | PYSEC-2026-4298 |
+
+The [#48 workflow](https://github.com/DrishtiNet/DrishtiNet/blob/cb64fcbb2982e7c4449b6ce8eb90705da00b9fbc/.github/workflows/core-verification.yml) creates separate scanner, backend and engine environments with pip 26.3.1. It installs the CPU wheel from the PyTorch index and runs pip-audit 2.10.1 on each environment's package directory. The [backend regression job](https://github.com/DrishtiNet/DrishtiNet/actions/runs/49655115599/job/152938231887) succeeded with 882 tests reported across 101 unittest runs.
+
+[PR #48](https://github.com/DrishtiNet/DrishtiNet/pull/48) at `cb64fcbb2982e7c4449b6ce8eb90705da00b9fbc` passed the [two Python audits](https://github.com/DrishtiNet/DrishtiNet/actions/runs/49655115599/job/152938231889) for scanned packages. Both scans skipped `torch==2.15.0+cpu` because PyPI lacked that version. The [Windows job](https://github.com/DrishtiNet/DrishtiNet/actions/runs/49655115540/job/152938231526) passed CPU model smoke and 27 native tests. With CPython 3.12.13, PyJWT 2.15.1 and `APP_ENV=development`, `python -B -m unittest backend/tests/test_legacy_session_tokens.py` passed all three tests with `backend` on the import path. [PR #49](https://github.com/DrishtiNet/DrishtiNet/pull/49) provides combined CI evidence only.
+
+Both audit passes used `pip-audit --path "$packages"` against the respective clean environment. The regression job ran `python -B -m unittest discover -s tests -p "${module##*/}" -q` once per module from `backend/`. The [Core run](https://github.com/DrishtiNet/DrishtiNet/actions/runs/49655115599) still failed the npm and RustSec jobs. Keep #5 open until the combined checks pass. The CPU wheel needs separate advisory coverage.
 
 ## Issue #56: GitHub-hosted Linux offline npm verification
 
