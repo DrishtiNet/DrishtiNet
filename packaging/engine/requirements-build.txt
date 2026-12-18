@@ -1,10 +1,11 @@
 # [INPUT]: Use a dedicated native CPython 3.12.13 environment for macOS arm64 or Windows x64.
-# [OUTPUT]: Pins the direct build and desktop runtime dependencies.
+# [OUTPUT]: Pins the build and desktop runtime dependencies, including Torch support packages.
 # [POS]: Supplies the Python environment for drishtinet_engine.spec.
 # [PROTOCOL]: Update this header on change, then check AGENTS.md
 
 pyinstaller==6.22.3
 pyinstaller-hooks-contrib==2026.10
+setuptools==84.2.1
 
 fastapi==0.165.2
 pydantic==2.14.4
@@ -14,4 +15,5 @@ cryptography==50.0.2
 
 numpy==2.5.5
 torch==2.15.0
+filelock==4.3.1
 torch-geometric==2.8.1

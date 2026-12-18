@@ -2,6 +2,8 @@
 
 > L2 | Parent: [Project map](../../GEMINI.md)
 
+`test_legacy_session_tokens.py` checks access and refresh claims, expiry, signing keys and unsupported token contexts.
+
 `test_forecast_artifact.py` checks Windows checkpoint handle transfer, metadata rejection and cleanup with a Win32 fixture. The frozen smoke verifies the real model.
 
 `test_legacy_baseline.py` exercises the standalone backend runner in fresh processes. It verifies fixture success, caller configuration isolation, failed-check exit status, unattempted check reporting, and workspace cleanup. The runner uploads the committed benign capture to the pinned model.
