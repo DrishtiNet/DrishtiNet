@@ -24,7 +24,7 @@ Create a UTF-8 JSON record with exactly `schema_version` (integer `1`), `candida
 | Check | Required observations for a pass | Evidence to retain |
 | --- | --- | --- |
 | `schema_v10_readiness` | `{"authenticated_ready": true, "workspace_schema": 10}` | Redacted startup or status output showing authenticated readiness of the packaged engine for the current generation and workspace revision 10. Keep the engine identity with the output. |
-| `installed_launch` | `{"installed_app_matches_inventory": true, "workspace_ready": true}` | Mount and install record for the verified DMG, a file inventory comparison between the installed app and the builder inventory, and the Finder launch and ready workspace observation. Use `scripts/release/inventory_macos_bundle.py` with the installed app and the same `--artifact-sha256` to collect the installed inventory. |
+| `installed_launch` | `{"installed_app_matches_inventory": true, "workspace_ready": true}` | Mount and install record for the verified DMG, a [file inventory comparison](#compare-the-installed-bundle-without-python) between the installed app and verified builder app, and the Finder launch and ready workspace observation. |
 | `reopen` | `{"replacement_processes": true, "same_workspace": true, "workspace_ready": true, "workspace_schema": 10}` | Quit and reopen the installed app. Retain cleanup and replacement process evidence, redacted workspace identity, ready status, and the schema revision of the reopened workspace. |
 
 Each pass or fail requires at least one evidence ID specific to its check. Use 1–64 ASCII letters, digits, underscores, or hyphens per ID, starting with a letter or digit. Map each ID to a specific redacted observation for this run in the accompanying evidence index. Keep the DMG digest, run ID, host details, and observation times with that index. The verifier validates the references and recorded observations. The reviewer resolves each reference and checks the underlying evidence against the retained build provenance.
@@ -97,6 +97,32 @@ codesign -dv --verbose=2 "$l09_app"
 ```
 
 The default workspace database for `dev.drishtinet.desktop.spike` is `~/Library/Application Support/dev.drishtinet.desktop.spike/workspace-data/workspace/state.sqlite3`. Use the bundle ID from the installed app's `Info.plist` and record the resolved path. For process evidence, capture the app and packaged engine PIDs and their parent relationship with Activity Monitor or `ps -p "$l09_app_pid,$l09_engine_pid" -o pid=,ppid=,comm=`. Capture the engine listener with `lsof -nP -a -p "$l09_engine_pid" -iTCP -sTCP:LISTEN`. Keep PID, listener address and port, and timestamps in the record. [Authenticated lifecycle](L07_BROKER_BOUNDARY.md#single-instance-restart-and-quit).
+
+### Compare the installed bundle without Python
+
+After copying `DrishtiNet.app` into `/Applications` and ejecting the DMG, capture the inventory from the installed copy before the first launch. Keep the clean target offline and do not install Python or developer tools. Use this helper in both macOS shells:
+
+```bash
+l09_bundle_inventory() (
+  umask 077
+  /usr/bin/tar -c --format mtree --no-mac-metadata \
+    --options 'mtree:!all,mtree:type,mtree:size,mtree:link,mtree:sha256' \
+    -f "$2.unsorted" -C "$1" DrishtiNet.app &&
+    LC_ALL=C /usr/bin/sort "$2.unsorted" > "$2" &&
+    /bin/rm "$2.unsorted"
+)
+```
+
+On the target, set `l09_evidence_dir` to a new private directory and run `l09_bundle_inventory /Applications "$l09_evidence_dir/installed.mtree"`. Record the file's SHA-256 with the run ID and the independently checked DMG SHA-256. Transfer only the manifest and its redacted evidence record on approved offline media. The manifest contains app-relative paths, entry types, regular-file sizes and hashes, and symlink targets without following them. It includes no app binaries, workspace data, file owners, or timestamps. Review it for private identifiers before sharing.
+
+On the review host, verify the original builder app and DMG as above and check the received manifest hash against the tester's record. Set `l09_build_out` to the verified build output directory. Copy the received `installed.mtree` into a new private directory and set `l09_review_dir` to that directory. Generate the builder manifest with the same helper and compare it with the received one:
+
+```bash
+l09_bundle_inventory "$l09_build_out" "$l09_review_dir/builder.mtree" &&
+  /usr/bin/cmp "$l09_review_dir/builder.mtree" "$l09_review_dir/installed.mtree"
+```
+
+Retain the comparison result and both manifest hashes under the same DMG digest. Do not record `installed_app_matches_inventory` as true if collection or comparison is incomplete or the manifests differ. Comparing the builder app alone does not verify the installed copy, and the inventory does not replace signature checks or native lifecycle observations.
 
 ## Clean-machine evidence
 
