@@ -1,10 +1,11 @@
 """
 [INPUT]: Uses the L16 synthetic publisher, a UTC test clock, and disposable leased workspaces.
-[OUTPUT]: Verifies active pack provenance, expiry, scoped package evidence, and rollback.
+[OUTPUT]: Verifies active pack provenance, expiry, scoped package evidence, interrupted publication, and rollback.
 [POS]: Exercises the offline service with real file storage and a fixture-only trust file.
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
 
+import errno
 import json
 import unittest
 from datetime import timedelta
@@ -14,6 +15,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from app.local_runtime import intel_pack_service as service
+from app.local_runtime import intel_pack_store as store
 from app.local_runtime.intel_pack_store import IntelPackStoreError
 from app.local_runtime.paths import WorkspacePaths
 from app.local_runtime.software_advisory_projection import (
@@ -79,6 +81,43 @@ class IntelPackServiceTests(unittest.TestCase):
         self.assertFalse(service.read_intel_status(self.paths)["rollback_available"])
         with self.assertRaisesRegex(IntelPackStoreError, "^intel_pack_revision_not_increasing$"):
             service.import_intel_pack(self.paths, second)
+
+    def test_interrupted_publication_retains_active_and_prior_packs_after_reopen(self):
+        first, second = rollback_packs()
+        third = sign_pack(make_payload(revision=3))
+        service.import_intel_pack(self.paths, first)
+        service.import_intel_pack(self.paths, second)
+        before = service.read_verified_intel_pack(self.paths)
+        directory = self.paths.workspace_dir / "intel-packs"
+        pointer = directory / "active.json"
+        before_pointer = pointer.read_bytes()
+        third_path = directory / f"{sha256(third).hexdigest()}.pack"
+        replace = store._replace
+
+        def interrupt_pointer_switch(directory_fd, source, target):
+            if target == pointer.name:
+                self.assertEqual(third_path.read_bytes(), third)
+                raise OSError(errno.EIO, "synthetic pointer rename failure")
+            replace(directory_fd, source, target)
+
+        with patch.object(store, "_replace", side_effect=interrupt_pointer_switch):
+            with self.assertRaisesRegex(IntelPackStoreError, "^workspace_storage_unavailable$"):
+                service.import_intel_pack(self.paths, third)
+        self.writer.close()
+
+        self.open_workspace()
+        self.assertEqual(pointer.read_bytes(), before_pointer)
+        self.assertEqual(service.read_verified_intel_pack(self.paths), before)
+        status = service.read_intel_status(self.paths)
+        self.assertEqual(status["revision"], "2")
+        self.assertTrue(status["rollback_available"])
+        service.rollback_intel_pack(self.paths)
+        self.assertEqual(service.read_intel_status(self.paths)["revision"], "1")
+        self.assertEqual(
+            (directory / f"{sha256(first).hexdigest()}.pack").read_bytes(), first,
+        )
+        service.import_intel_pack(self.paths, third)
+        self.assertEqual(service.read_intel_status(self.paths)["revision"], "3")
 
     def test_reopen_rechecks_envelope_digest_even_for_valid_payload(self):
         first, second = rollback_packs()
