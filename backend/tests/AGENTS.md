@@ -136,6 +136,8 @@
 
 `intel_pack_fixtures.py` supplies signed synthetic packs and clock, tamper, revision, and version-evidence inputs for L16.
 
+`test_intel_pack_service.py` checks offline pack import, trust changes on reopen, expiry, package associations and rollback in disposable workspaces.
+
 `test_intel_trust_roots.py` verifies optional build admission, exact-byte collection, schema limits, and unavailable runtime trust with disposable roots.
 
 `evidence_graph_fixtures.py` seeds controlled topology, scope, and valuation cases for L17.
