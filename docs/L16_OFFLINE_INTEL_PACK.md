@@ -57,6 +57,12 @@ These are source checks, not installed qualification. Q05 remains **blocked**
 on approved publisher roots and packs, installed offline observation, and
 authorized provider and credential checks. The checklist below is unchanged.
 
+### Build-host follow-up on 2026-12-18
+
+The [#51 fixtures](https://github.com/DrishtiNet/DrishtiNet/commit/f4758225f41ee5a4f01b552e99aafd4fd12aaa44) ran against the schema-22 Python sources at `b920184a7b0d102c067b38b499c82ff0223b513f`. From `backend/`, run `APP_ENV=development .venv/bin/python -B -m unittest discover -s tests -p "$module.py" -q` in a fresh process per module. The pack service passed four tests, trust roots eight and software advisory projection nine.
+
+The Apple Silicon desktop test binary built with the [#47 native dependencies](https://github.com/DrishtiNet/DrishtiNet/commit/5f626d62642e774b3aa7110fec5c7708940ecff4) had SHA-256 `77a09cca36a3dad9d7512ea211229f1e32d96d55f16b47c65bbf13af56720709`. Running `"$testbin" ai_provider_ byok_ gemini_https:: --test-threads=1` passed 26 tests. These cover off-by-default settings, exact approval and expiry, stale cancellation, redaction and connection refusal. They used fixtures. The installed credential store and live provider accounts remain unqualified.
+
 ## Testing-team checklist
 
 | Case | Procedure and expected behavior | Outcome |
