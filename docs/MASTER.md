@@ -49,7 +49,7 @@ The [native workflow](../.github/workflows/native.yml) at the organization impor
 
 ## Build the Windows x64 tester
 
-Use **64-bit PowerShell in a native Windows x64 Visual Studio developer shell** configured for x64, with stable Rust. The x86_64 build rejects prerelease Rust while the pairing dependency uses dalek 4.1.3. [RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2026-0620.html)
+Use **64-bit PowerShell in a native Windows x64 Visual Studio developer shell** configured for x64, with stable Rust. The x86_64 compiler guard rejects prerelease toolchains. The [pairing dependency review](https://github.com/DrishtiNet/DrishtiNet/pull/47) tracks the separate RustSec finding.
 
 - MSVC C++ build tools and Windows SDK, with `cl.exe`, `link.exe` and `rc.exe` on PATH.
 - Native Rust and Cargo with the `x86_64-pc-windows-msvc` host toolchain and target standard library, and the Tauri 2 CLI available as `cargo tauri`.
