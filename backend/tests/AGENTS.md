@@ -114,7 +114,7 @@
 
 `test_rollback_release_command.py` exercises the private sidecar mode, its bounded installer receipt, parent binding, independent trust, and malformed request rejection.
 
-`test_l20_sbom_reconciliation.py` checks dependency-only CLI output and frozen evidence refusal without POSIX file flags. It verifies candidate binding, declared Cargo license provenance, path-safe app and outer installer SBOM records, exact loose Python notice RECORD provenance and pinned PYZ evidence linked to the mounted engine.
+`test_l20_sbom_reconciliation.py` checks dependency-only CLI output and frozen evidence refusal without POSIX file flags. It checks both historical model and preview records against synthetic mounted paths. It verifies candidate binding, declared Cargo license provenance, path-safe app and outer installer SBOM records, exact loose Python notice RECORD provenance and pinned PYZ evidence linked to the mounted engine.
 
 `test_l20_frozen_python_inventory.py` checks exact engine and archive pins, copied builder evidence, bounded parser behavior, source provenance and malformed or aliased source record denial.
 
