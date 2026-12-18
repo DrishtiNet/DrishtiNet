@@ -10,6 +10,8 @@
 
 `MANUSCRIPT_DRAFT.md` ties the cutoff-bound monitoring research question and methods to measured synthetic intake, causal evaluation, prior work and deployment limits.
 
+[`DANIE_15_1_GATEKEEPER_TRUST.md`](DANIE_15_1_GATEKEEPER_TRUST.md) defines the proposed enterprise trust boundary, consent, dual-stack scope, audit and offline failure decisions.
+
 `INVENTION_DISCLOSURE_DRAFT.md` records the implemented authorization, availability and atomic publication mechanisms and the provenance records pending professional review.
 
 [`renderer-v10/`](renderer-v10/AGENTS.md) records visual checks of the built desktop renderer using disposable synthetic IPC.
