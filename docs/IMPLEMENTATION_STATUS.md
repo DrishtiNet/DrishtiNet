@@ -29,6 +29,59 @@ The [baseline Core verification run](https://github.com/soumyachk101/DrishtiNet/
 - [Post-merge Core verification](https://github.com/soumyachk101/DrishtiNet/actions/runs/49602643169), main `d3273bdbb0213549929182d19c5b717187d3d0bb`: both clean offline installs, website tests/build, archive-verifier tests, and renderer tests, lint, browser build, and desktop-release build passed.
 - This verifies the Linux source-build path only. It does not clear the separate npm, RustSec or Python audit gates, prove a native installer build, or qualify an installed release.
 
+## Frontend dependency review for #4
+
+The organization baseline was `b920184a7b0d102c067b38b499c82ff0223b513f`. [PR #43](https://github.com/DrishtiNet/DrishtiNet/pull/43) at `4e941d1e868b1a92d8e55b568802fbb757b71b2f` updates only the frontend manifests relative to its base.
+
+Run `npm audit --audit-level=high --json` from the directory containing each frontend manifest and lockfile. The [baseline job](https://github.com/DrishtiNet/DrishtiNet/actions/runs/50066073548/job/154349041853) lists advisory IDs. Direct production dependency react-router-dom pulls in react-router. The other 14 affected packages are development dependencies, including direct dependencies postcss and vitest.
+
+| Lockfile | Audit result |
+| --- | --- |
+| Baseline | 16 affected packages, seven moderate, six high and three critical |
+| Baseline with only semver 6.3.2 | 15 affected packages, six moderate, six high and three critical |
+| [PR #43](https://github.com/DrishtiNet/DrishtiNet/pull/43) at `8f282d1e8927334e659271851bd2a5428929baa8` | One moderate finding on December 17 in Babel's transitive semver 6.3.1. The [December 15 audit](https://github.com/DrishtiNet/DrishtiNet/actions/runs/49655269619/job/152938777288) did not report it. |
+| PR #43 with only the semver record updated to 6.3.2 | Zero findings. Tested lockfile SHA-256 `c9a207c1c7bd7c42814042d944608dafba2e1a804a21974d43e912962d1d56e8`. [Advisory](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) |
+
+<details>
+
+<summary>Baseline npm advisory IDs by installed package</summary>
+
+| Package | Scope | Advisory IDs and inherited findings |
+| --- | --- | --- |
+| @vitest/mocker 2.1.9 | Development transitive | GHSA-82fw-gwwq-j7x9, GHSA-qxg6-89mg-rqv8 |
+| baseline-browser-mapping 2.10.42 | Development transitive | GHSA-w5vr-8v7q-w6rv |
+| browserslist 4.28.5 | Development transitive | GHSA-c83g-rgw3-j3cx, GHSA-73wf-gq98-2v4g |
+| esbuild 0.21.5 | Development transitive | GHSA-67mh-4wv8-2f99 |
+| nanoid 3.3.15 | Development transitive | GHSA-28wg-ghj8-5hjv, GHSA-2v37-7h3g-55p8 |
+| postcss 8.5.16 | Development direct | GHSA-fxqj-rqcc-2cmp, GHSA-r28c-9q8g-f849 |
+| postcss-selector-parser 6.1.4 | Development transitive | GHSA-rj75-hqrm-r3gf |
+| react-router 6.30.4 | Production transitive | GHSA-wrjc-x8rr-h8h6, GHSA-337j-9hxr-rhxg, GHSA-7m2v-44vx-v55w, GHSA-x8j4-g9rr-8j87 |
+| react-router-dom 6.30.4 | Production direct | GHSA-jjmj-jmhj-qwj2, via react-router |
+| semver 6.3.1 | Development transitive | GHSA-rfgr-cjwv-66j6 |
+| source-map-js 1.2.1 | Development transitive | GHSA-68fv-2mgg-jv7q |
+| tinypool 1.1.1 | Development transitive | GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr |
+| vite 5.4.21 | Development transitive | GHSA-4w7w-66w2-5vf9, GHSA-v6wh-96g9-6wx3, GHSA-698v-4r3x-3vcv, GHSA-r825-w8mm-5pxw, GHSA-587h-7wmj-h5pm, GHSA-9jrq-w75r-8gcw, GHSA-rq7h-c2jc-7f22, GHSA-fx2h-pf6j-xcff, GHSA-p4f5-76q4-ffq7, via esbuild |
+| vite-node 2.1.9 | Development transitive | via vite |
+| vitest 2.1.9 | Development direct | via @vitest/mocker, GHSA-5xrq-8626-4rwp, GHSA-82fw-gwwq-j7x9, via tinypool, via vite, via vite-node |
+| ws 8.21.0 | Development transitive | GHSA-37g9-w4hg-h9qr |
+
+</details>
+
+The [original dependency PRs](https://github.com/soumyachk101/DrishtiNet/pulls?q=is%3Apr+is%3Aclosed+sort%3Acreated-asc) 48–54 are closed. Their separate PostCSS, Router 6 and Vite changes did not cover all affected paths. The candidate uses Router 7.18.7 for browser navigation, Vite 6.4.6 for both builds and Vitest 4.1.12 for the existing test suite. Babel resolves semver 6.3.2 within its existing range. No audit threshold changed.
+
+On 2026-12-18, Node 22.22.3 and npm 10.9.8 produced these results in `frontend/`. Both build output directories were disposable.
+
+| Command | Result |
+| --- | --- |
+| `npm ci --ignore-scripts --include=dev --no-fund --no-audit --prefer-offline` | Installed 332 packages |
+| `npm audit --audit-level=high --json` | Zero findings at every severity |
+| `npm run lint` | TypeScript passed |
+| `npm run test -- --run --reporter=dot` | 663 tests passed across 57 files |
+| `npm run build -- --outDir "$out/browser"` | Browser build passed |
+| `npm run build -- --mode desktop-release --outDir "$out/desktop"` | Desktop renderer build passed |
+
+These results cover the frontend. The Python and RustSec gates remain independent.
+
 ## Phase 3 product qualification after PR #19
 
 Phase 3 starts from the clean GitHub merge `3e4deb922c6d8fe91257928a4e690321e85b6328` on branch `codex/product-qualification`, tree `87b6a8bf7508c24719f69c97bc67c13ccb6dae80`. Workspace schema 22, the Phase 2 workflow contracts, and the V8/V9 disposition record still govern this branch. Phase 2's 2,062 tests and DMG digest are historical. This section records new observations and identifies their inputs. Phase 3 qualification was performed on the local build host.
