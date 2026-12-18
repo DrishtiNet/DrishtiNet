@@ -162,6 +162,8 @@
 
 `test_danie_flows.py` checks the shared `danie-flow-v1` golden frame, permission denial, disposable intake, and separate counter and flow totals.
 
+`test_danie_nano_contract.py` checks N01 rule coverage and exercises synthetic counter and flow examples against the existing v1 readers. It grants no endpoint authority.
+
 `test_danie_graph.py` checks cutoff exclusion, order-independent rejection of contradictory categories, novelty, persistence abstention, shadow fusion, and the read-only twin projection on synthetic fixtures.
 
 `test_danie_twin_observed.py` reads the production Twin using signed flow fixtures. It checks flow provenance, availability cutoff, tenant and runtime fencing, and bounded inference from a selected stored checkpoint without workspace writes. Retention removes flow from the same historical cutoff and preserves the independent saved checkpoint.
