@@ -12,6 +12,8 @@
 
 [`renderer-v10/`](renderer-v10/AGENTS.md) records visual checks of the built desktop renderer using disposable synthetic IPC.
 
+[`DANIE_15_1_CRYPTO_BOUNDARIES.md`](DANIE_15_1_CRYPTO_BOUNDARIES.md) traces current credential custody, trust anchors, format readers, rotation and revocation across desktop, browser, peer and release boundaries.
+
 [`DANIE_15_1_REPORT_CROSSWALK.md`](DANIE_15_1_REPORT_CROSSWALK.md) maps report-version identifiers to the schema-22 baseline and separates proposed work from verified behavior.
 
 [PROTOCOL]: Update this header on change, then check AGENTS.md
